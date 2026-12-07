@@ -77,43 +77,43 @@ a.btn{text-decoration:none;display:inline-block}
 
 <!-- ZAPYA_UI_START -->
 <style>
-  .zapya-top-bar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 12px;background:rgba(15,23,42,0.92);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,0.08)}
-  .zapya-pill{border:0;border-radius:999px;padding:8px 16px;font-size:12px;font-weight:800;letter-spacing:0.4px;color:#fff;cursor:pointer}
+  .zapya-top-bar{position:relative;z-index:50;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 12px;background:#0f172a;border-bottom:1px solid rgba(255,255,255,0.12);pointer-events:auto}
+  .zapya-pill{border:0;border-radius:999px;padding:9px 16px;font-size:12px;font-weight:800;letter-spacing:0.4px;color:#fff;cursor:pointer;pointer-events:auto;touch-action:manipulation}
   .zapya-pill-create{background:#3b49df}
   .zapya-pill-join{background:#1da1f2}
-  .zapya-hero-row{display:flex;justify-content:space-around;align-items:flex-start;gap:14px;padding:12px 10px 6px}
-  .zapya-hero-item{display:flex;flex-direction:column;align-items:center;gap:8px;background:transparent;border:0;color:#fff;cursor:pointer;flex:1}
-  .zapya-circle{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,0.28)}
+  .zapya-hero-row{position:relative;z-index:40;display:flex;justify-content:space-around;align-items:flex-start;gap:14px;padding:14px 10px 8px;pointer-events:auto}
+  .zapya-hero-item{display:flex;flex-direction:column;align-items:center;gap:8px;background:transparent;border:0;color:#fff;cursor:pointer;flex:1;pointer-events:auto;touch-action:manipulation}
+  .zapya-circle{width:82px;height:82px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,0.3)}
   .zapya-circle-create{background:#3b49df;outline:2px dashed rgba(99,115,255,0.85);outline-offset:4px}
   .zapya-circle-join{background:#1da1f2;outline:2px dashed rgba(56,189,248,0.85);outline-offset:4px}
   .zapya-hero-label{font-size:12px;font-weight:800;letter-spacing:0.3px;text-align:center}
-  .zapya-sheet{margin:8px 12px 14px;padding:12px;border-radius:14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14)}
-  .zapya-btn-sm{border:0;border-radius:8px;padding:7px 11px;font-size:12px;font-weight:700;color:#fff;cursor:pointer}
+  .zapya-sheet{position:relative;z-index:30;margin:8px 12px 14px;padding:12px;border-radius:14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);pointer-events:auto}
+  .zapya-btn-sm{border:0;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;color:#fff;cursor:pointer;pointer-events:auto;touch-action:manipulation}
 </style>
 
-<div class="zapya-top-bar">
-  <button type="button" class="zapya-pill zapya-pill-create" onclick="zapyaCrearGrupo()">CREAR GRUPO</button>
-  <button type="button" class="zapya-pill zapya-pill-join" onclick="zapyaAbrirUnirse()">UNIRSE A GRUPO</button>
+<div class="zapya-top-bar" id="zapya-top-bar">
+  <button id="z-top-create" type="button" class="zapya-pill zapya-pill-create">CREAR GRUPO</button>
+  <button id="z-top-join" type="button" class="zapya-pill zapya-pill-join">UNIRSE A GRUPO</button>
 </div>
 
-<div class="zapya-hero-row">
-  <button type="button" class="zapya-hero-item" onclick="zapyaCrearGrupo()">
+<div class="zapya-hero-row" id="zapya-hero-row">
+  <button id="z-hero-create" type="button" class="zapya-hero-item">
     <span class="zapya-circle zapya-circle-create">📡</span>
     <span class="zapya-hero-label">CREAR GRUPO</span>
   </button>
-  <button type="button" class="zapya-hero-item" onclick="zapyaAbrirUnirse()">
+  <button id="z-hero-join" type="button" class="zapya-hero-item">
     <span class="zapya-circle zapya-circle-join">➕</span>
     <span class="zapya-hero-label">UNIRSE A GRUPO</span>
   </button>
 </div>
 
 <div id="zapya-panel" class="zapya-sheet">
-  <div id="zapya-status" style="font-size:12px;font-weight:700;margin-bottom:8px;">Listo para crear o unirte a un grupo local</div>
+  <div id="zapya-status" style="font-size:12px;font-weight:700;margin-bottom:8px;color:#e2e8f0;">Listo para crear o unirte a un grupo local</div>
 
   <div id="zapya-join-wrap" style="display:flex;gap:8px;margin-bottom:10px;">
     <input id="zapya-join-input" type="text" placeholder="IP o ID del grupo (ej. 192.168.49.1)" style="flex:1;padding:8px 10px;border-radius:8px;background:#0b1120;color:#fff;border:1px solid rgba(255,255,255,0.2);font-size:12px;" />
-    <button type="button" class="zapya-btn-sm" style="background:#1da1f2;" onclick="zapyaUnirseAhora()">Conectar</button>
-    <button type="button" class="zapya-btn-sm" style="background:#dc2626;" onclick="zapyaApagarGrupo()">Apagar</button>
+    <button id="z-btn-connect" type="button" class="zapya-btn-sm" style="background:#1da1f2;">Conectar</button>
+    <button id="z-btn-stop" type="button" class="zapya-btn-sm" style="background:#dc2626;">Apagar</button>
   </div>
 
   <div style="border-top:1px solid rgba(255,255,255,0.1);padding-top:8px;">
@@ -122,7 +122,7 @@ a.btn{text-decoration:none;display:inline-block}
       <select id="zapya-peer-sel" style="flex:1;padding:7px 8px;border-radius:8px;background:#0b1120;color:#fff;border:1px solid rgba(255,255,255,0.2);font-size:12px;">
         <option value="">Buscando dispositivos...</option>
       </select>
-      <button type="button" class="zapya-btn-sm" style="background:#2563eb;" onclick="zapyaCargarApps()">Ver APKs</button>
+      <button id="z-btn-apps" type="button" class="zapya-btn-sm" style="background:#2563eb;">Ver APKs</button>
     </div>
     <div id="zapya-apps-out" style="margin-top:8px;font-size:12px;"></div>
   </div>
@@ -130,136 +130,181 @@ a.btn{text-decoration:none;display:inline-block}
 
 <script>
 (function(){
-  async function rpc(path, payload){
-    if (typeof encimaRpc === "function") return await encimaRpc(path, payload || {});
-    const r = await fetch(path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload || {})});
+  function setStatus(msg){
+    var el = document.getElementById("zapya-status");
+    if (el) el.textContent = msg;
+    if (typeof encimaToast === "function") {
+      try { encimaToast(msg); } catch (e) {}
+    }
+  }
+
+  async function callApi(path, payload){
+    if (typeof encimaRpc === "function") {
+      try {
+        return await encimaRpc(path, payload || {});
+      } catch (e) {}
+    }
+    var r = await fetch(path, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(payload || {})
+    });
     return await r.json();
   }
 
-  function setStatus(msg){
-    const el = document.getElementById("zapya-status");
-    if (el) el.textContent = msg;
-    if (typeof encimaToast === "function") encimaToast(msg);
-  }
-
-  window.zapyaCrearGrupo = async function(){
+  async function zCreate(){
     setStatus("Creando grupo / señal Wi-Fi local...");
     try {
-      const r = await rpc("/api/hotspot/start", {});
+      var r = await callApi("/api/hotspot/start", {});
       if (r && r.ssid) {
         setStatus("Grupo activo | Red: " + r.ssid + " | Clave: " + (r.pass || ""));
       } else if (r && r.error) {
-        setStatus("Error: " + r.error);
+        setStatus("Aviso: " + r.error);
       } else {
-        setStatus("Grupo / señal local activada");
+        setStatus("Señal local iniciada");
       }
     } catch (e) {
-      setStatus("No se pudo crear el grupo (revisa ubicación/GPS y permisos)");
+      setStatus("Error al iniciar señal: " + (e && e.message ? e.message : e));
     }
-  };
+  }
 
-  window.zapyaApagarGrupo = async function(){
-    try {
-      await rpc("/api/hotspot/stop", {});
-      setStatus("Señal / grupo apagado");
-    } catch (e) {
-      setStatus("No se pudo apagar la señal");
+  function zOpenJoin(){
+    var inp = document.getElementById("zapya-join-input");
+    var panel = document.getElementById("zapya-panel");
+    if (panel) {
+      try { panel.scrollIntoView({behavior:"smooth", block:"nearest"}); } catch (e) {}
     }
-  };
-
-  window.zapyaAbrirUnirse = function(){
-    const inp = document.getElementById("zapya-join-input");
-    const panel = document.getElementById("zapya-panel");
-    if (panel) panel.scrollIntoView({behavior:"smooth", block:"nearest"});
-    if (inp) inp.focus();
+    if (inp) {
+      try { inp.focus(); } catch (e) {}
+    }
     setStatus("Escribe la IP o ID del grupo y pulsa Conectar");
-  };
+  }
 
-  window.zapyaUnirseAhora = async function(){
-    const inp = document.getElementById("zapya-join-input");
-    const target = (inp && inp.value || "").trim();
+  async function zConnect(){
+    var inp = document.getElementById("zapya-join-input");
+    var target = (inp && inp.value || "").trim();
     if (!target) {
-      setStatus("Ingresa una IP o ID para unirte");
+      setStatus("Escribe una IP o ID para unirte");
       return;
     }
-    setStatus("Uniéndose a " + target + "...");
+    setStatus("Conectando a " + target + "...");
     try {
-      await rpc("/api/peers/add", {addr: target, ip: target, id: target});
+      await callApi("/api/peers/add", {addr: target, ip: target, id: target});
       setStatus("Solicitud enviada a " + target);
     } catch (e) {
       setStatus("Error al conectar con " + target);
     }
-  };
-
-  async function refreshPeers(){
-    const sel = document.getElementById("zapya-peer-sel");
-    if (!sel) return;
-    try {
-      const r = await fetch("/api/state");
-      if (!r.ok) return;
-      const d = await r.json();
-      const peers = Array.isArray(d.peers) ? d.peers : [];
-      const prev = sel.value;
-      if (!peers.length) {
-        sel.innerHTML = '<option value="">Sin dispositivos conectados</option>';
-        return;
-      }
-      sel.innerHTML = peers.map(p => {
-        const k = p.id || p.ip || p.addr || "";
-        const lbl = (p.name || "Dispositivo") + " (" + k + ")";
-        return '<option value="' + encodeURIComponent(k) + '">' + lbl + '</option>';
-      }).join("");
-      if (prev) sel.value = prev;
-    } catch (e) {}
   }
 
-  window.zapyaCargarApps = async function(){
-    const sel = document.getElementById("zapya-peer-sel");
-    const out = document.getElementById("zapya-apps-out");
+  async function zStop(){
+    try {
+      await callApi("/api/hotspot/stop", {});
+      setStatus("Señal / grupo apagado");
+    } catch (e) {
+      setStatus("No se pudo apagar la señal");
+    }
+  }
+
+  async function zLoadApps(){
+    var sel = document.getElementById("zapya-peer-sel");
+    var out = document.getElementById("zapya-apps-out");
     if (!sel || !out) return;
-    const peer = decodeURIComponent(sel.value || "");
+    var peer = decodeURIComponent(sel.value || "");
     if (!peer) {
       out.textContent = "Selecciona un dispositivo conectado primero.";
       return;
     }
     out.textContent = "Consultando APKs...";
     try {
-      const r = await rpc("/api/peer/apps", {peer});
-      const apps = Array.isArray(r.apps) ? r.apps : [];
+      var r = await callApi("/api/peer/apps", {peer: peer});
+      var apps = Array.isArray(r.apps) ? r.apps : [];
       if (!apps.length) {
         out.textContent = r.error || "No se encontraron APKs en el dispositivo.";
         return;
       }
-      out.innerHTML = apps.map(a => {
-        const pkg = typeof a === "string" ? a : (a.package || a.pkg || a.name || "");
-        const name = (typeof a === "object" && a.label) ? a.label : pkg;
+      out.innerHTML = apps.map(function(a){
+        var pkg = typeof a === "string" ? a : (a.package || a.pkg || a.name || "");
+        var name = (typeof a === "object" && a.label) ? a.label : pkg;
         return '<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.08);">' +
                '<span>' + name + '</span>' +
-               '<button type="button" onclick="zapyaExportApp('' + encodeURIComponent(peer) + '','' + encodeURIComponent(pkg) + '',this)" style="border:0;border-radius:7px;padding:4px 8px;background:#0ea5e9;color:#fff;font-size:11px;font-weight:700;">Bajar APK</button>' +
+               '<button type="button" data-pkg="' + encodeURIComponent(pkg) + '" class="z-exp-btn" style="border:0;border-radius:7px;padding:4px 8px;background:#0ea5e9;color:#fff;font-size:11px;font-weight:700;">Bajar APK</button>' +
                '</div>';
       }).join("");
+
+      out.querySelectorAll(".z-exp-btn").forEach(function(btn){
+        btn.addEventListener("click", function(ev){
+          ev.preventDefault();
+          ev.stopPropagation();
+          var pkg = decodeURIComponent(btn.getAttribute("data-pkg") || "");
+          btn.textContent = "...";
+          callApi("/api/peer/export_app", {peer: peer, package: pkg}).then(function(ex){
+            btn.textContent = (ex && ex.file) ? "Listo" : "Error";
+          }).catch(function(){
+            btn.textContent = "Error";
+          });
+        });
+      });
     } catch (e) {
       out.textContent = "Error al obtener APKs.";
     }
-  };
+  }
 
-  window.zapyaExportApp = async function(peerEnc, pkgEnc, btn){
-    const peer = decodeURIComponent(peerEnc);
-    const pkg = decodeURIComponent(pkgEnc);
-    if (btn) btn.textContent = "...";
+  async function zRefreshPeers(){
+    var sel = document.getElementById("zapya-peer-sel");
+    if (!sel) return;
     try {
-      const r = await rpc("/api/peer/export_app", {peer, package: pkg});
-      if (btn) btn.textContent = r.file ? "Listo" : "Error";
-    } catch (e) {
-      if (btn) btn.textContent = "Error";
-    }
-  };
+      var r = await fetch("/api/state");
+      if (!r.ok) return;
+      var d = await r.json();
+      var peers = Array.isArray(d.peers) ? d.peers : [];
+      var prev = sel.value;
+      if (!peers.length) {
+        sel.innerHTML = '<option value="">Sin dispositivos conectados</option>';
+        return;
+      }
+      sel.innerHTML = peers.map(function(p){
+        var k = p.id || p.ip || p.addr || "";
+        var lbl = (p.name || "Dispositivo") + " (" + k + ")";
+        return '<option value="' + encodeURIComponent(k) + '">' + lbl + '</option>';
+      }).join("");
+      if (prev) sel.value = prev;
+    } catch (e) {}
+  }
 
-  refreshPeers();
-  setInterval(refreshPeers, 2500);
+  function bindBtn(id, fn){
+    var el = document.getElementById(id);
+    if (!el || el.dataset.zBound) return;
+    el.dataset.zBound = "1";
+    el.addEventListener("click", function(ev){
+      ev.preventDefault();
+      ev.stopPropagation();
+      fn();
+    }, true);
+  }
+
+  function initZapya(){
+    bindBtn("z-top-create", zCreate);
+    bindBtn("z-hero-create", zCreate);
+    bindBtn("z-top-join", zOpenJoin);
+    bindBtn("z-hero-join", zOpenJoin);
+    bindBtn("z-btn-connect", zConnect);
+    bindBtn("z-btn-stop", zStop);
+    bindBtn("z-btn-apps", zLoadApps);
+    zRefreshPeers();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initZapya);
+  } else {
+    initZapya();
+  }
+  setInterval(initZapya, 2000);
 })();
 </script>
 <!-- ZAPYA_UI_END -->
+
+
+
 
 <header><div class="logo">En<b>cima</b><small>pásamelo por encima</small></div><div id="chip"><i></i><span>…</span></div></header>
 <main>
