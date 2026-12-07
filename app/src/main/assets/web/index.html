@@ -331,4 +331,101 @@ window.rTog=async(i,e)=>{await api('/api/rules/toggle',{id:i,enabled:e});rules()
 window.rTest=async i=>{const r=await api('/api/rules/test',{id:i});toast(r.ok?'Funcionó: '+r.info:'Falló: '+r.info);rules()};
 
 status();inbox();trPoll();setInterval(status,4000);setInterval(()=>S.tab=='chat'&&inbox(),3000);setInterval(()=>S.tab=='rules'&&rules(),5000);
-</script></body></html>
+</script>
+<div id="encima-quick-bar" style="position:fixed;bottom:10px;right:10px;z-index:9999;display:flex;flex-direction:column;gap:6px;align-items:flex-end;font-family:sans-serif">
+  <button id="btn-hs-toggle" onclick="encimaTogglePanel()" style="background:#2563eb;color:#fff;border:none;border-radius:999px;padding:10px 14px;font-weight:bold;box-shadow:0 4px 12px rgba(0,0,0,.45)">📡 Señal / APKs</button>
+  <div id="encima-panel" style="display:none;width:300px;max-height:70vh;overflow:auto;background:#131722;color:#fff;border:1px solid #2b3245;border-radius:12px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.6);font-size:13px">
+    <div style="font-weight:bold;margin-bottom:6px">📡 Zona Wi-Fi Local (Sin Internet)</div>
+    <div style="display:flex;gap:6px;margin-bottom:6px">
+      <button onclick="encimaStartHs()" style="flex:1;background:#16a34a;color:#fff;border:none;border-radius:8px;padding:7px;font-weight:bold">Crear Señal</button>
+      <button onclick="encimaStopHs()" style="background:#dc2626;color:#fff;border:none;border-radius:8px;padding:7px">Apagar</button>
+    </div>
+    <div id="hs-info" style="background:#0b0d12;padding:8px;border-radius:8px;margin-bottom:10px;word-break:break-all;color:#93c5fd">Apagada</div>
+    <div style="font-weight:bold;margin-bottom:6px">📱 APKs del Otro Dispositivo</div>
+    <div style="display:flex;gap:6px;margin-bottom:8px">
+      <select id="peer-sel" style="flex:1;background:#0b0d12;color:#fff;border:1px solid #2b3245;border-radius:8px;padding:6px"></select>
+      <button onclick="encimaLoadPeerApps()" style="background:#2563eb;color:#fff;border:none;border-radius:8px;padding:6px 10px">Ver</button>
+    </div>
+    <div id="peer-apps-list" style="display:flex;flex-direction:column;gap:6px"></div>
+  </div>
+</div>
+<script>
+function encimaRpc(path, body) {
+  return new Promise((res) => {
+    if (!window.EncimaApi) return res({error: 'Sin puente nativo'});
+    window.__cbs = window.__cbs || {};
+    const prevR = window.__r;
+    window.__r = function(id, data) {
+      if (window.__cbs[id]) { const fn = window.__cbs[id]; delete window.__cbs[id]; fn(data); }
+      else if (prevR) prevR(id, data);
+    };
+    const id = Math.floor(Math.random() * 1e8) + 1;
+    window.__cbs[id] = res;
+    window.EncimaApi.call(path, JSON.stringify(body || {}), id);
+  });
+}
+function encimaTogglePanel() {
+  const p = document.getElementById('encima-panel');
+  p.style.display = p.style.display === 'none' ? 'block' : 'none';
+  if (p.style.display === 'block') encimaRefreshPanel();
+}
+async function encimaRefreshPanel() {
+  const hs = await encimaRpc('/api/hotspot/status', {});
+  const box = document.getElementById('hs-info');
+  if (hs && hs.active) box.innerHTML = '<b>Red:</b> ' + (hs.ssid || 'Iniciando...') + '<br><b>Clave:</b> ' + (hs.pass || '...');
+  else if (hs && hs.error) box.textContent = hs.error;
+  else box.textContent = 'Apagada (enciende GPS y pulsa Crear Señal)';
+  const st = await encimaRpc('/api/status', {});
+  const sel = document.getElementById('peer-sel');
+  const cur = sel.value;
+  sel.innerHTML = '';
+  (st.peers || []).forEach(p => {
+    const key = p.id || (p.host + ':' + p.port);
+    const opt = document.createElement('option');
+    opt.value = key;
+    opt.textContent = (p.name || p.host) + (p.online ? ' (En línea)' : '');
+    sel.appendChild(opt);
+  });
+  if (cur) sel.value = cur;
+}
+async function encimaStartHs() {
+  document.getElementById('hs-info').textContent = 'Creando señal...';
+  const r = await encimaRpc('/api/hotspot/start', {});
+  if (r && r.error) document.getElementById('hs-info').textContent = r.error;
+  setTimeout(encimaRefreshPanel, 1500);
+}
+async function encimaStopHs() {
+  await encimaRpc('/api/hotspot/stop', {});
+  encimaRefreshPanel();
+}
+async function encimaLoadPeerApps() {
+  const peer = document.getElementById('peer-sel').value;
+  const list = document.getElementById('peer-apps-list');
+  if (!peer) { list.textContent = 'No hay dispositivos conectados todavía.'; return; }
+  list.textContent = 'Cargando APKs del otro equipo...';
+  const r = await encimaRpc('/api/peerapps', {peer});
+  if (r.error) { list.textContent = 'Error: ' + r.error; return; }
+  const apps = r.apps || [];
+  if (!apps.length) { list.textContent = 'No se encontraron APKs en ese equipo.'; return; }
+  list.innerHTML = '';
+  apps.forEach(a => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;background:#0b0d12;padding:6px 8px;border-radius:8px;gap:6px';
+    const mb = ((a.size || 0) / 1048576).toFixed(1);
+    row.innerHTML = '<div style="overflow:hidden"><div style="font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + a.name + '</div><div style="font-size:11px;color:#9ca3af">' + mb + ' MB</div></div>';
+    const btn = document.createElement('button');
+    btn.textContent = 'Traer';
+    btn.style.cssText = 'background:#16a34a;color:#fff;border:none;border-radius:6px;padding:5px 9px;font-weight:bold';
+    btn.onclick = async () => {
+      btn.disabled = true; btn.textContent = 'Bajando...';
+      const f = await encimaRpc('/api/peer_fetch_app', {peer, package: a.package});
+      btn.textContent = f.error ? 'Error' : 'Listo';
+      if (f.error) alert(f.error);
+    };
+    row.appendChild(btn);
+    list.appendChild(row);
+  });
+}
+</script>
+
+</body></html>
