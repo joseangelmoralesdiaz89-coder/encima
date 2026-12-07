@@ -158,7 +158,7 @@ public final class Api {
         Host h = c.node.host;
         List<File> apks = h.appApks(pkg);
         if (apks.isEmpty()) throw new IllegalArgumentException("no encontré esa app");
-        String stem = (h.appLabel(pkg) + "_" + h.appVersion(pkg)).replaceAll("[^\\w.-]+", "_").replaceAll("^_+|_+$", "");
+        String stem = (h.appLabel(pkg) + "_" + pkg).replaceAll("[^\\w.-]+", "_").replaceAll("^_+|_+$", "");
         if (stem.isEmpty()) stem = pkg;
         if (stem.length() > 80) stem = stem.substring(0, 80);
         String name = stem + (apks.size() > 1 ? ".apks" : ".apk");
