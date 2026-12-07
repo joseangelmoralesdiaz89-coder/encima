@@ -45,6 +45,7 @@ public class MainActivity extends Activity {
     private android.net.wifi.WifiManager.LocalOnlyHotspotReservation hotspotRes;
     private String hotspotSsid = "";
     private String hotspotPass = "";
+    private String hotspotErr = "";
     private static final String ORIGIN = "encima.app";
 
     private WebView web;
@@ -390,7 +391,7 @@ public class MainActivity extends Activity {
                 }
             }, new Handler(Looper.getMainLooper()));
             return Json.str(Json.of("ok", true, "starting", true));
-        } catch (SecurityException | RuntimeException e) {
+        } catch (RuntimeException e) {
             hotspotErr = String.valueOf(e.getMessage());
             return Json.str(Json.of("ok", false, "error", hotspotErr));
         }

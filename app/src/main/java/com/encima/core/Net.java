@@ -491,4 +491,16 @@ public final class Net {
         Collections.sort(out);
         return out;
     }
+
+    public List<Object> peerApps(String idOrAddr) throws IOException {
+        Map<String, Object> r = rpcPeer(idOrAddr, Json.of("op", "apps"));
+        return Json.list(r, "apps");
+    }
+
+    public String peerExportApp(String idOrAddr, String pkg) throws IOException {
+        Map<String, Object> r = rpcPeer(idOrAddr, Json.of("op", "export_app", "package", pkg));
+        String name = Json.s(r, "file");
+        if (name.isEmpty()) throw new IOException("no se pudo exportar la app remota");
+        return name;
+    }
 }
