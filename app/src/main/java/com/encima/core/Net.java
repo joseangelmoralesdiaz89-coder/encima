@@ -143,6 +143,15 @@ public final class Net {
             case "files":
                 c.sendJson(Json.of("files", files.list(false)));
                 return true;
+            case "apps":
+                c.sendJson(Json.of("apps", node.host.isAndroid() ? node.host.apps() : new ArrayList<Object>()));
+                return true;
+            case "export_app": {
+                String pkg = Json.s(q, "package");
+                String exported = Api.exportAppFile(node.host, files.shared, pkg);
+                c.sendJson(Json.of("file", exported));
+                return true;
+            }
             case "get":
                 files.serveGet(c, q);
                 return true;
@@ -417,7 +426,7 @@ public final class Net {
                 for (InetAddress a : broadcastAddrs()) {
                     try { s.send(new DatagramPacket(m, m.length, a, BEACON_PORT)); } catch (IOException ignore) { /* sin ruta */ }
                 }
-                Thread.sleep(10000);
+                Thread.sleep(2000);
             }
         } catch (IOException | InterruptedException e) {
             /* sin baliza */

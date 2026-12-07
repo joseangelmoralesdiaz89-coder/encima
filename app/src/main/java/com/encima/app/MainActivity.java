@@ -41,7 +41,10 @@ import java.util.concurrent.Executors;
  * y habla con el nodo por un puente nativo. No hay servidor HTTP local ni permisos innecesarios.
  */
 public class MainActivity extends Activity {
-    private static final int REQ_PICK = 1, REQ_MIC = 2, REQ_NOTIF = 3, REQ_STORAGE = 4, REQ_PHOTO = 5;
+    private static final int REQ_PICK = 1, REQ_MIC = 2, REQ_NOTIF = 3, REQ_STORAGE = 4, REQ_PHOTO = 5, REQ_NET = 6;
+    private android.net.wifi.WifiManager.LocalOnlyHotspotReservation hotspotRes;
+    private String hotspotSsid = "";
+    private String hotspotPass = "";
     private static final String ORIGIN = "encima.app";
 
     private WebView web;
@@ -135,6 +138,7 @@ public class MainActivity extends Activity {
         Intent svc = new Intent(this, NodeService.class);
         if (Build.VERSION.SDK_INT >= 26) startForegroundService(svc);
         else startService(svc);
+        requestNetPermissionsIfNeeded();
         load();
     }
 
@@ -193,6 +197,12 @@ public class MainActivity extends Activity {
                     }
                     try {
                         switch (path) {
+                            case "/api/hotspot/start":
+                                reply(cb, startLocalHotspot());
+                                return;
+                            case "/api/hotspot/stop":
+                                reply(cb, stopLocalHotspot());
+                                return;
                             case "/api/pick":
                                 pick(cb);
                                 return;
@@ -325,4 +335,71 @@ public class MainActivity extends Activity {
     public void onBackPressed() {
         moveTaskToBack(true);       // el nodo sigue vivo en segundo plano
     }
+
+    private void requestNetPermissionsIfNeeded() {
+        List<String> need = new ArrayList<>();
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            need.add(Manifest.permission.ACCESS_FINE_LOCATION);
+        }
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.NEARBY_WIFI_DEVICES) != PackageManager.PERMISSION_GRANTED) {
+            need.add(Manifest.permission.NEARBY_WIFI_DEVICES);
+        }
+        if (!need.isEmpty()) {
+            requestPermissions(need.toArray(new String[0]), REQ_NET);
+        }
+    }
+
+    public String startLocalHotspot() {
+        if (Build.VERSION.SDK_INT < 26) {
+            return Json.str(Json.of("ok", false, "error", "Requiere Android 8+"));
+        }
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            requestNetPermissionsIfNeeded();
+            return Json.str(Json.of("ok", false, "error", "Concede permiso de ubicación y enciende el GPS"));
+        }
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.NEARBY_WIFI_DEVICES) != PackageManager.PERMISSION_GRANTED) {
+            requestNetPermissionsIfNeeded();
+            return Json.str(Json.of("ok", false, "error", "Concede permiso de dispositivos cercanos"));
+        }
+        android.net.wifi.WifiManager wm = (android.net.wifi.WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
+        if (wm == null) {
+            return Json.str(Json.of("ok", false, "error", "Sin WifiManager"));
+        }
+        if (hotspotRes != null) {
+            return Json.str(Json.of("ok", true, "ssid", hotspotSsid, "pass", hotspotPass));
+        }
+        try {
+            wm.startLocalOnlyHotspot(new android.net.wifi.WifiManager.LocalOnlyHotspotCallback() {
+                @Override
+                public void onStarted(android.net.wifi.WifiManager.LocalOnlyHotspotReservation reservation) {
+                    hotspotRes = reservation;
+                    android.net.wifi.WifiConfiguration cfg = reservation.getWifiConfiguration();
+                    if (cfg != null) {
+                        hotspotSsid = cfg.SSID == null ? "" : cfg.SSID;
+                        hotspotPass = cfg.preSharedKey == null ? "" : cfg.preSharedKey;
+                    }
+                    toast("Señal lista: " + hotspotSsid + " / " + hotspotPass);
+                }
+
+                @Override
+                public void onFailed(int reason) {
+                    toast("No se pudo crear señal (código " + reason + "). Enciende el GPS/Ubicación");
+                }
+            }, new Handler(Looper.getMainLooper()));
+            return Json.str(Json.of("ok", true, "starting", true));
+        } catch (SecurityException | RuntimeException e) {
+            return Json.str(Json.of("ok", false, "error", String.valueOf(e.getMessage())));
+        }
+    }
+
+    public String stopLocalHotspot() {
+        if (hotspotRes != null) {
+            try { hotspotRes.close(); } catch (RuntimeException ignore) {}
+            hotspotRes = null;
+        }
+        hotspotSsid = "";
+        hotspotPass = "";
+        return "{"ok":true}";
+    }
+
 }

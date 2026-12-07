@@ -72,6 +72,14 @@ public final class Api {
             }
             case "/api/peerfiles":
                 return Json.of("files", c.net.peerFiles(Json.s(d, "peer")));
+            case "/api/peerapps":
+                return Json.of("apps", c.net.peerApps(Json.s(d, "peer")));
+            case "/api/peer_fetch_app": {
+                String peerKey = Json.s(d, "peer");
+                String pkg = Json.s(d, "package");
+                String fileName = c.net.peerExportApp(peerKey, pkg);
+                return Json.of("id", c.files.spawn(true, c.net.findPeer(peerKey), fileName), "file", fileName);
+            }
             case "/api/fetch":
                 return Json.of("id", c.files.spawn(true, c.net.findPeer(Json.s(d, "peer")), Json.s(d, "name")));
             case "/api/send_file":
@@ -143,6 +151,10 @@ public final class Api {
     }
 
     private String exportApp(String pkg) throws IOException {
+        return exportAppFile(c.node.host, c.files.shared, pkg);
+    }
+
+    static String exportAppFile(Host h, File sharedDir, String pkg) throws IOException {
         Host h = c.node.host;
         List<File> apks = h.appApks(pkg);
         if (apks.isEmpty()) throw new IllegalArgumentException("no encontré esa app");
@@ -150,7 +162,7 @@ public final class Api {
         if (stem.isEmpty()) stem = pkg;
         if (stem.length() > 80) stem = stem.substring(0, 80);
         String name = stem + (apks.size() > 1 ? ".apks" : ".apk");
-        File part = new File(c.files.shared, name + ".part");
+        File part = new File(sharedDir, name + ".part");
         try (FileOutputStream o = new FileOutputStream(part)) {
             if (apks.size() > 1) {
                 try (ZipOutputStream z = new ZipOutputStream(o)) {
@@ -163,7 +175,7 @@ public final class Api {
                 }
             } else copy(new FileInputStream(apks.get(0)), o);
         }
-        File dst = new File(c.files.shared, name);
+        File dst = new File(sharedDir, name);
         dst.delete();
         if (!part.renameTo(dst)) throw new IOException("no pude preparar la app");
         return name;
