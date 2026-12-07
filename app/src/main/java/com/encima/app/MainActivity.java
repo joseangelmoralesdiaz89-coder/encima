@@ -366,13 +366,15 @@ public class MainActivity extends Activity {
             return Json.str(Json.of("ok", false, "error", "Sin WifiManager"));
         }
         if (hotspotRes != null) {
-            return Json.str(Json.of("ok", true, "ssid", hotspotSsid, "pass", hotspotPass));
+            return Json.str(Json.of("ok", true, "active", true, "ssid", hotspotSsid, "pass", hotspotPass));
         }
+        hotspotErr = "";
         try {
             wm.startLocalOnlyHotspot(new android.net.wifi.WifiManager.LocalOnlyHotspotCallback() {
                 @Override
                 public void onStarted(android.net.wifi.WifiManager.LocalOnlyHotspotReservation reservation) {
                     hotspotRes = reservation;
+                    hotspotErr = "";
                     android.net.wifi.WifiConfiguration cfg = reservation.getWifiConfiguration();
                     if (cfg != null) {
                         hotspotSsid = cfg.SSID == null ? "" : cfg.SSID;
@@ -383,23 +385,28 @@ public class MainActivity extends Activity {
 
                 @Override
                 public void onFailed(int reason) {
-                    toast("No se pudo crear señal (código " + reason + "). Enciende el GPS/Ubicación");
+                    hotspotErr = "Error " + reason + " (enciende el GPS/Ubicación)";
+                    toast("No se pudo crear señal: " + hotspotErr);
                 }
             }, new Handler(Looper.getMainLooper()));
             return Json.str(Json.of("ok", true, "starting", true));
         } catch (SecurityException | RuntimeException e) {
-            return Json.str(Json.of("ok", false, "error", String.valueOf(e.getMessage())));
+            hotspotErr = String.valueOf(e.getMessage());
+            return Json.str(Json.of("ok", false, "error", hotspotErr));
         }
     }
 
     public String stopLocalHotspot() {
         if (hotspotRes != null) {
-            try { hotspotRes.close(); } catch (RuntimeException ignore) {}
+            try {
+                hotspotRes.close();
+            } catch (RuntimeException ignore) {
+            }
             hotspotRes = null;
         }
         hotspotSsid = "";
         hotspotPass = "";
-        return "{"ok":true}";
+        hotspotErr = "";
+        return Json.str(Json.of("ok", true, "active", false));
     }
-
 }
