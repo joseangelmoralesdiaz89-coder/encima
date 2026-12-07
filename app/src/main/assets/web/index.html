@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b0d12">
+<title>Encima</title>
+<style>
+:root{--bg:#0b0d12;--c1:#ffd23f;--c2:#ff4d6d;--c3:#7c5cff;--c4:#29d3c2;--tx:#f4f5f9;--mut:#8d93a6;--card:rgba(255,255,255,.045);--line:rgba(255,255,255,.08);--ok:#3ddc84;--warn:#ffb020;--bad:#ff5c6c;--g:linear-gradient(135deg,#ffd23f,#ff4d6d)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg)}
+body{color:var(--tx);font:15px/1.4 system-ui,-apple-system,Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden;
+ background:radial-gradient(900px 420px at 50% -80px,rgba(124,92,255,.35),transparent 70%),radial-gradient(500px 300px at 100% 30%,rgba(255,77,109,.12),transparent 70%),var(--bg);padding-top:env(safe-area-inset-top)}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px 6px}
+.logo{font-size:23px;font-weight:800;letter-spacing:-.5px}.logo b{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo small{display:block;font-size:10px;font-weight:500;color:var(--mut);letter-spacing:.4px;font-style:italic;margin-top:-3px}
+#chip{margin-left:auto;font-size:12px;padding:6px 11px;border-radius:99px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
+#chip i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);margin-right:6px}#chip.on i{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+main{flex:1;overflow-y:auto;padding:8px 16px 110px;scroll-behavior:smooth}
+.tab{display:none;flex-direction:column;gap:14px}.tab.on{display:flex;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+nav{position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;background:rgba(22,24,33,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:26px;padding:6px;box-shadow:0 10px 30px #0009}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:8px 0 6px;font-size:10.5px;border-radius:20px;transition:.2s;position:relative}
+nav button span{display:block;font-size:21px;line-height:1.1;transition:.2s}
+nav button.on{color:var(--tx);background:rgba(255,255,255,.08)}nav button.on span{transform:translateY(-1px) scale(1.12)}
+nav button em{position:absolute;top:2px;right:22%;background:var(--c2);color:#fff;font-size:9px;font-style:normal;font-weight:700;border-radius:9px;padding:1px 5px;display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px}
+h2{font-size:21px;font-weight:800;letter-spacing:-.4px}h3{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:1.2px;font-weight:700}
+.mut{color:var(--mut);font-size:12.5px}.row{display:flex;gap:10px;align-items:center}.row>*{min-width:0}.grow{flex:1}
+input,select{width:100%;background:rgba(255,255,255,.05);color:var(--tx);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;outline:0}
+input:focus{border-color:var(--c3)}
+.btn{background:var(--g);color:#1a1205;border:0;border-radius:14px;padding:12px 16px;font-weight:800;font-size:14px;white-space:nowrap;transition:transform .12s}
+.btn:active{transform:scale(.95)}.btn.s{background:rgba(255,255,255,.09);color:var(--tx);font-weight:700}.btn.r{background:var(--bad);color:#fff}.btn.sm{padding:8px 12px;font-size:12.5px;border-radius:11px}
+.btn:disabled{opacity:.5}
+.seg{display:flex;background:rgba(255,255,255,.05);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;background:none;border:0;color:var(--mut);padding:9px;border-radius:11px;font-weight:700;font-size:13px}.seg button.on{background:rgba(255,255,255,.12);color:var(--tx)}
+.av{border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 2px 10px #0006}
+.empty{text-align:center;color:var(--mut);padding:26px 10px}.empty b{display:block;font-size:34px;margin-bottom:6px}
+/* radar */
+#hero{position:relative;height:300px;display:flex;align-items:center;justify-content:center;margin:0 -16px;overflow:hidden}
+.ring{position:absolute;border-radius:50%;border:1.5px solid rgba(255,210,63,.35);animation:pulse 3.6s infinite ease-out;opacity:0}
+.ring:nth-child(2){animation-delay:1.2s}.ring:nth-child(3){animation-delay:2.4s}
+@keyframes pulse{0%{width:70px;height:70px;opacity:.8}100%{width:330px;height:330px;opacity:0}}
+#me{position:relative;z-index:2;text-align:center}#me .av{border:3px solid rgba(255,255,255,.9);box-shadow:0 0 30px rgba(255,210,63,.45)}
+.pn{position:absolute;z-index:3;text-align:center;font-size:11px;width:76px;margin-left:-38px;margin-top:-30px;animation:float 4s infinite ease-in-out}
+.pn .av{margin:0 auto 3px;border:2px solid var(--ok)}.pn.off .av{border-color:#555;filter:grayscale(.8);opacity:.7}
+@keyframes float{50%{transform:translateY(-5px)}}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big button{border:0;border-radius:22px;padding:18px 12px;color:#fff;font-weight:800;font-size:16px;display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .12s}
+.big button:active{transform:scale(.96)}.big span{font-size:30px}
+.big .snd{background:linear-gradient(135deg,#ff8a3d,#ff4d6d)}.big .rcv{background:linear-gradient(135deg,#7c5cff,#29d3c2)}
+.plist{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 6px}.pc{flex:none;width:92px;text-align:center;font-size:12px}.pc .av{margin:0 auto 6px}
+.f{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.f:last-child{border:0}
+.fi{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.f .nm{flex:1;min-width:0}.f .nm b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:99px;color:#111;display:inline-block}
+.Compatible{background:var(--ok)}.Actualizar{background:var(--warn)}.No{background:var(--bad)}
+.why{font-size:12px;color:var(--mut);padding:0 0 10px 56px}
+.bar{height:7px;background:rgba(255,255,255,.1);border-radius:9px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--g);border-radius:9px;transition:width .3s}
+.tile{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.ap{text-align:center;font-size:11.5px;padding:10px 4px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.ap .av{margin:0 auto 6px;border-radius:16px}.ap b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px}.chip{flex:none;display:flex;align-items:center;gap:7px;padding:5px 12px 5px 5px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:600}
+.chip.on{border-color:var(--c1);background:rgba(255,210,63,.13)}
+#msgs{display:flex;flex-direction:column;gap:10px}.m{display:flex;gap:8px;align-items:flex-end;max-width:92%}.m.me{align-self:flex-end;flex-direction:row-reverse}
+.bub{padding:9px 13px;border-radius:18px 18px 18px 6px;background:rgba(255,255,255,.08);word-break:break-word}.m.me .bub{background:linear-gradient(135deg,rgba(255,210,63,.25),rgba(255,77,109,.25));border-radius:18px 18px 6px 18px}
+.meta{font-size:10.5px;color:var(--mut);margin-top:3px}.hop{color:var(--c1)}
+#sheetbg{position:fixed;inset:0;background:#0009;display:none;z-index:20;align-items:flex-end}#sheetbg.on{display:flex}
+#sheet{width:100%;background:#151822;border-radius:28px 28px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));max-height:86%;overflow-y:auto;animation:up .25s ease;border-top:1px solid var(--line)}
+@keyframes up{from{transform:translateY(60%)}}.grab{width:42px;height:4px;background:#fff3;border-radius:9px;margin:2px auto 14px}
+.emo{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.emo button{font-size:24px;padding:8px;border-radius:14px;background:rgba(255,255,255,.06);border:2px solid transparent}.emo button.on{border-color:var(--c1)}
+.sw{display:flex;gap:10px;flex-wrap:wrap}.sw button{width:36px;height:36px;border-radius:50%;border:3px solid transparent}.sw button.on{border-color:#fff}
+#onb{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;flex-direction:column;padding:calc(30px + env(safe-area-inset-top)) 22px 22px;gap:14px;overflow-y:auto}#onb.on{display:flex}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--bad);flex:none}.dot.on{background:var(--ok)}
+.sw2{position:relative;width:50px;height:30px;background:#fff2;border-radius:99px;transition:.2s;flex:none;border:0}.sw2::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}.sw2.on{background:var(--ok)}.sw2.on::after{left:23px}
+#toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(20px);background:#000d;border:1px solid var(--line);padding:10px 16px;border-radius:99px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:40;max-width:88%;text-align:center}#toast.on{opacity:1;transform:translateX(-50%)}
+a.btn{text-decoration:none;display:inline-block}
+</style></head><body>
+<header><div class="logo">En<b>cima</b><small>pásamelo por encima</small></div><div id="chip"><i></i><span>…</span></div></header>
+<main>
+<section class="tab on" id="t-home">
+  <div id="hero"><div class="ring"></div><div class="ring"></div><div class="ring"></div><div id="me"></div><div id="radar"></div></div>
+  <div style="text-align:center;margin-top:-8px"><h2 id="hi">Hola</h2><p class="mut" id="hisub"></p></div>
+  <div class="big"><button class="snd" id="bsend"><span>🚀</span>Enviar</button><button class="rcv" id="brecv"><span>📥</span>Recibir</button></div>
+  <div class="card"><div class="row"><h3 class="grow">Cerca de ti</h3><button class="btn s sm" id="padd2">+ Añadir</button></div><div id="near" class="plist" style="margin-top:10px"></div></div>
+  <div class="card" id="trcard" style="display:none"><h3>Transferencias</h3><div id="tr"></div></div>
+</section>
+
+<section class="tab" id="t-files">
+  <div class="seg" id="fseg"><button class="on" data-s="mine">Míos</button><button data-s="apps" id="sapps">Apps</button><button data-s="peer">Vecino</button></div>
+  <div id="f-mine"><div class="card"><div class="row"><h3 class="grow">En este teléfono</h3><button class="btn sm" id="up">+ Añadir</button></div><div id="flist"></div></div></div>
+  <div id="f-apps" hidden><input id="aq" placeholder="Buscar app…"><div class="tile" id="alist" style="margin-top:12px"></div></div>
+  <div id="f-peer" hidden><div class="chips" id="fpeers"></div><div class="card" style="margin-top:12px"><div id="plist"></div></div></div>
+</section>
+
+<section class="tab" id="t-chat">
+  <div class="seg" id="cseg"><button class="on" data-s="msg">Mensajes</button><button data-s="voz">Voz</button></div>
+  <div id="c-msg"><div id="msgs"><div class="empty"><b>📡</b>Nada por aquí todavía.<br>Escribe algo y que corra la voz.</div></div>
+  <div style="position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 25%);padding:14px 0 0;margin-top:10px">
+   <div class="chips" id="rcp" style="margin-bottom:8px"></div>
+   <div class="row"><input id="txt" maxlength="280" placeholder="Mensaje corto…" autocomplete="off"><button class="btn" id="send">➤</button></div></div></div>
+  <div id="c-voz" hidden><div class="card"><h3>Llamada de voz</h3>
+   <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px"><input id="room" placeholder="Sala" value="la-esquina"><select id="chost"></select><button class="btn" id="cjoin">🎙️ Entrar a la llamada</button></div>
+   <p class="mut" id="cstat" style="margin-top:12px">Sin llamada.</p><div id="cpeers"></div><div id="audios"></div></div>
+   <p class="mut" style="margin-top:10px">La voz funciona mientras compartan red. Si el puente se aleja, se reengancha sola; tus mensajes siguen en cola.</p></div>
+</section>
+
+<section class="tab" id="t-rules">
+  <div><h2>Jugadas ⚡</h2><p class="mut">Automatiza: cuando pase algo, Encima hace algo. Todo offline.</p></div>
+  <div class="card"><h3>Rápidas</h3><div id="presets" class="row" style="flex-wrap:wrap;margin-top:10px"></div></div>
+  <div id="rlist"></div>
+  <div class="card"><h3>Nueva jugada</h3><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
+  <input id="rname" placeholder="Nombre"><p class="mut">Cuando…</p><select id="rtr"></select><div id="rtf" style="display:flex;flex-direction:column;gap:8px"></div>
+  <p class="mut">Entonces…</p><select id="rac"></select><div id="raf" style="display:flex;flex-direction:column;gap:8px"></div>
+  <button class="btn" id="radd">Guardar jugada</button></div>
+  <p class="mut" style="margin-top:10px">Variables: {from} {fname} {text} {file} {verdict} {package} {peer} {state} {payload}. Lo que manda una jugada lleva ⚙ para no armar bucles.</p></div>
+  <div class="card"><h3>Últimas ejecuciones</h3><div id="rlog"></div></div>
+</section>
+
+<section class="tab" id="t-net">
+  <div class="card" id="mecard"></div>
+  <div class="card"><div class="row"><div class="grow"><b>Recibir archivos</b><div class="mut">Si lo apagas, nadie puede enviarte nada.</div></div><button class="sw2" id="acc"></button></div></div>
+  <div class="card"><div class="row"><h3 class="grow">Vecinos</h3><button class="btn s sm" id="sy">Sincronizar</button></div><div id="peers"></div>
+  <div class="row" style="margin-top:10px"><input id="purl" placeholder="192.168.43.1:8080"><button class="btn" id="padd">Añadir</button></div></div>
+  <div class="card"><h3>Respaldo</h3><div class="row" style="margin-top:10px"><button class="btn s" id="exp">Exportar</button><button class="btn s" id="imp">Importar</button></div></div>
+  <p class="mut" id="about" style="text-align:center"></p>
+</section>
+</main>
+<nav><button class="on" data-t="home"><span>🏠</span>Inicio</button><button data-t="files"><span>📁</span>Archivos</button><button data-t="chat"><span>💬</span>Chat</button><button data-t="rules"><span>⚡</span>Jugadas</button><button data-t="net"><span>🧑</span>Yo</button></nav>
+<div id="sheetbg"><div id="sheet"></div></div>
+<div id="onb"></div><div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const _cb={};let _n=0;
+window.__r=(id,res)=>{const f=_cb[id];delete _cb[id];if(f)f(res)};
+const api=(p,b)=>new Promise((ok,no)=>{const id=++_n;_cb[id]=r=>r&&r.error?no(Error(r.error)):ok(r);
+ try{EncimaApi.call(p,JSON.stringify(b||{}),id)}catch(e){delete _cb[id];no(Error('sin conexión con el nodo'))}});
+const COLORS=['#ff4d6d','#ffd23f','#29d3c2','#7c5cff','#3ddc84','#ff8a3d','#38bdf8','#f472b6'],EMOJIS=['😎','🦊','🐯','🦁','🐼','🐸','🦄','🐙','🚀','🔥','⚡','🌴'];
+const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+const S={st:null,prof:{},tab:'home',to:'*',tr:[],rate:{},files:[],peerSel:null,apps:null,inbox:[]};
+const ME=()=>S.st?S.st.node:'';
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+const ago=s=>s<60?'ahora':s<3600?Math.floor(s/60)+' min':Math.floor(s/3600)+' h';
+const sz=n=>n>1e6?(n/1e6).toFixed(1)+' MB':Math.max(1,Math.ceil(n/1e3))+' KB';
+const av=(p,n=46)=>{p=p||{};const c=p.color||COLORS[hash(p.id||p.url||p.name||'x')%8];
+ return p.photo?`<img class="av" src="${p.photo}" style="width:${n}px;height:${n}px">`:`<div class="av" style="width:${n}px;height:${n}px;font-size:${Math.round(n*.5)}px;background:linear-gradient(135deg,${c},${c}88)">${esc(p.emoji||(p.name||'?')[0].toUpperCase())}</div>`};
+const pk=p=>p.id||(p.host+':'+p.port),online=p=>!!p.online,pname=p=>p.name||('Nodo '+String(p.id||p.host).slice(-4));
+const pav=p=>({id:pk(p),name:pname(p),emoji:p.emoji,color:p.color,photo:p.photo});
+const icon=n=>{n=n.toLowerCase();return/\.(apk|apks|xapk|apkm)$/.test(n)?'🤖':/\.(jpe?g|png|gif|webp)$/.test(n)?'🖼️':/\.(mp4|mkv|3gp|avi)$/.test(n)?'🎬':/\.(mp3|m4a|ogg|wav)$/.test(n)?'🎵':/\.(zip|rar|7z)$/.test(n)?'🗜️':/\.pdf$/.test(n)?'📕':'📄'};
+
+/* ---- navegación ---- */
+function go(t){S.tab=t;$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));$$('.tab').forEach(x=>x.classList.toggle('on',x.id=='t-'+t));
+ if(t=='files')files();if(t=='rules')rules();if(t=='chat')inbox()}
+$$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+function seg(id,fn){$$('#'+id+' button').forEach(b=>b.onclick=()=>{$$('#'+id+' button').forEach(x=>x.classList.toggle('on',x==b));fn(b.dataset.s)})}
+seg('fseg',s=>{['mine','apps','peer'].forEach(k=>$('#f-'+k).hidden=k!=s);if(s=='apps')loadApps();if(s=='peer')renderFpeers()});
+seg('cseg',s=>{$('#c-msg').hidden=s!='msg';$('#c-voz').hidden=s!='voz'});
+function sheet(html){$('#sheet').innerHTML='<div class="grab"></div>'+html;$('#sheetbg').classList.add('on')}
+function closeSheet(){$('#sheetbg').classList.remove('on')}
+$('#sheetbg').onclick=e=>{if(e.target.id=='sheetbg')closeSheet()};
+
+/* ---- estado ---- */
+async function status(){
+ try{const s=await api('/api/status');S.st=s;const me=s.profile;const up=s.peers.filter(online);
+  $('#chip').className=up.length?'on':'';$('#chip span').textContent=up.length?up.length+' cerca':'sin vecinos';
+  $('#me').innerHTML=av({...me,id:s.node},72);$('#hi').textContent='Hola, '+me.name;
+  $('#hisub').textContent=(me.status?me.status+' · ':'')+'ID '+s.node;
+  radar(s.peers);near(s.peers);net(s);renderRcp();
+  if(!me.set&&!$('#onb').classList.contains('on'))profileSheet(true);
+  $('#sapps').style.display=s.android?'':'none';
+ }catch(e){$('#chip').className='';$('#chip span').textContent='nodo caído'}
+}
+function radar(peers){const ps=peers.filter(online).slice(0,7);
+ $('#radar').innerHTML=ps.map(p=>{const a=(hash(pk(p))%360)*Math.PI/180,r=105+hash(pk(p))%35;
+  return `<div class="pn" style="left:calc(50% + ${Math.cos(a)*r*1.1}px);top:calc(50% + ${Math.sin(a)*r*.95}px)" onclick="peerSheet('${esc(pk(p))}')">${av(pav(p),48)}<div>${esc(pname(p))}</div></div>`}).join('')}
+function near(peers){$('#near').innerHTML=peers.length?peers.map(p=>`<div class="pc" onclick="peerSheet('${esc(pk(p))}')">${av(pav(p),56)}<b>${esc(pname(p))}</b><div class="mut">${online(p)?'● cerca':'sin señal'}</div></div>`).join(''):'<div class="empty" style="width:100%"><b>🛰️</b>Nadie cerca todavía.<br>Conéctate al mismo Wi-Fi o hotspot.</div>'}
+function peerSheet(url){const p=S.st.peers.find(x=>pk(x)==url);if(!p)return;
+ sheet(`<div style="text-align:center">${av(pav(p),84)}<h2 style="margin-top:8px">${esc(pname(p))}</h2><p class="mut">${esc(p.status||'')}</p><p class="mut">${esc(p.host)}:${p.port}</p></div>
+ <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px"><button class="btn" onclick="pickSend('${esc(url)}')">🚀 Enviarle archivos</button>
+ <button class="btn s" onclick="closeSheet();S.peerSel='${esc(url)}';go('files');$$('#fseg button')[2].click()">📂 Ver sus archivos</button>
+ <button class="btn s" onclick="closeSheet();S.to='${esc(p.id||'*')}';go('chat');renderRcp()">💬 Escribirle</button></div>`)}
+
+/* ---- perfil: cada instalación es una persona ---- */
+function profileSheet(first){const me=S.st.profile;let cur={...me};if(first&&!me.set)cur.name='';
+ const draw=()=>{const h=`<h2>${first?'¡Bienvenido a Encima!':'Mi perfil'}</h2><p class="mut" style="margin-bottom:14px">${first?'Cada teléfono es una persona. Así te van a ver los demás.':'Así te ven tus vecinos.'}</p>
+ <div style="text-align:center;margin-bottom:14px" id="pv">${av({...cur,id:me.node},88)}</div>
+ <div class="row" style="justify-content:center;margin-bottom:14px"><button class="btn s sm" id="pph">📷 Foto</button>${cur.photo?'<button class="btn s sm" id="pnp">Quitar foto</button>':''}<input type="file" id="pf" accept="image/*" hidden></div>
+ <input id="pn" maxlength="24" placeholder="Tu nombre o apodo" value="${esc(cur.name)}" style="margin-bottom:10px">
+ <input id="ps" maxlength="60" placeholder="Tu estado (ej. en la obra, libre…)" value="${esc(cur.status)}" style="margin-bottom:14px">
+ <h3 style="margin-bottom:8px">Avatar</h3><div class="emo">${EMOJIS.map(e=>`<button class="${cur.emoji==e?'on':''}" data-e="${e}">${e}</button>`).join('')}</div>
+ <h3 style="margin:14px 0 8px">Color</h3><div class="sw">${COLORS.map(c=>`<button class="${cur.color==c?'on':''}" data-c="${c}" style="background:${c}"></button>`).join('')}</div>
+ <button class="btn" id="psave" style="width:100%;margin-top:20px">${first?'Entrar':'Guardar'}</button>`;
+ const box=first?$('#onb'):$('#sheet');if(first){box.classList.add('on');box.innerHTML=h}else{sheet(h)}
+ const keep=()=>{cur.name=$('#pn').value;cur.status=$('#ps').value};
+ $$('[data-e]').forEach(b=>b.onclick=()=>{keep();cur.emoji=b.dataset.e;draw()});$$('[data-c]').forEach(b=>b.onclick=()=>{keep();cur.color=b.dataset.c;draw()});
+ $('#pph').onclick=()=>$('#pf').click();
+ $('#pf').onchange=async e=>{if(!e.target.files[0])return;keep();try{cur.photo=await toJpeg(e.target.files[0]);draw()}catch(x){toast('No pude leer esa foto')}};
+ if($('#pnp'))$('#pnp').onclick=()=>{keep();cur.photo='';draw()};
+ $('#psave').onclick=async()=>{keep();try{await api('/api/profile/save',{name:cur.name,status:cur.status,emoji:cur.emoji,color:cur.color,photo:cur.photo||''});$('#onb').classList.remove('on');closeSheet();toast('Perfil guardado');status()}catch(e){toast(e.message)}}};
+ draw()}
+function toJpeg(f){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),s=Math.min(i.width,i.height);x.drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,96,96);ok(c.toDataURL('image/jpeg',.7))};i.onerror=no;i.src=URL.createObjectURL(f)})}
+
+/* ---- enviar / recibir ---- */
+function pickPeer(title,cb){const ps=S.st.peers.filter(online);
+ sheet(`<h2>${title}</h2><div style="margin-top:12px">${ps.length?ps.map(p=>`<div class="f" onclick="window._pp('${esc(pk(p))}')">${av(pav(p),48)}<div class="nm"><b>${esc(pname(p))}</b><span class="mut">${esc(p.status||'cerca')}</span></div><span>›</span></div>`).join(''):'<div class="empty"><b>🛰️</b>No hay vecinos conectados.<br>Pídele que abra Encima en el mismo Wi-Fi.</div>'}</div>`);
+ window._pp=u=>{closeSheet();cb(u)}}
+async function sendFiles(names,url){try{for(const n of names)await api('/api/send_file',{peer:url,name:n});toast('Enviando '+names.length+' archivo(s)…');go('home');trPoll(true)}catch(e){toast(e.message)}}
+async function pickNative(){toast('Elige los archivos…');try{const r=await api('/api/pick',{});return r.names||[]}catch(e){toast(e.message);return[]}}
+window.pickSend=async url=>{closeSheet();const n=await pickNative();if(n.length){files();sendFiles(n,url)}};
+$('#bsend').onclick=async()=>{const n=await pickNative();if(!n.length)return;files();pickPeer('¿A quién se lo envías?',u=>sendFiles(n,u))};
+$('#up').onclick=async()=>{const n=await pickNative();if(n.length){files();toast(n.length+' archivo(s) añadidos')}};
+$('#brecv').onclick=()=>{const s=S.st;sheet(`<div style="text-align:center"><div style="font-size:54px">📥</div><h2>Listo para recibir</h2>
+ <p class="mut" style="margin:6px 0 14px">${s.accept?'Tus vecinos pueden enviarte archivos y mensajes.':'⚠️ La recepción está apagada (actívala en Yo).'}</p></div>
+ <div class="card" style="text-align:center"><div class="mut">Tu dirección</div><b style="font-size:19px;color:var(--c1)">${esc((s.ips[0]||'tu-ip'))}:${s.port}</b><div class="mut" style="margin-top:6px">Si tu vecino no te ve solo, que la escriba en "Añadir".</div></div>
+ <div class="row" style="margin-top:12px"><span class="grow">Recibir archivos</span><button class="sw2 ${s.accept?'on':''}" onclick="toggleAcc(this)"></button></div>`)};
+window.toggleAcc=async b=>{const on=!b.classList.contains('on');await api('/api/accept',{on});b.classList.toggle('on',on);S.st.accept=on;$('#acc').classList.toggle('on',on)};
+$('#acc').onclick=async()=>{await toggleAcc($('#acc'));toast($('#acc').classList.contains('on')?'Recepción encendida':'Recepción apagada')};
+
+/* ---- transferencias ---- */
+async function trPoll(now){clearTimeout(trPoll.t);
+ try{const r=await api('/api/transfers');const t=Date.now()/1e3;
+  r.transfers.forEach(x=>{const p=S.rate[x.id];if(p&&t>p.t){x.rate=Math.max(0,(x.done-p.done)/(t-p.t))}else x.rate=0;S.rate[x.id]={done:x.done,t}});
+  S.tr=r.transfers;const run=r.transfers.filter(x=>x.state=='run');$('#trcard').style.display=r.transfers.length?'':'none';
+  $('#tr').innerHTML=r.transfers.slice(0,6).map(x=>{const pct=x.total?Math.min(100,x.done*100/x.total):0,pe=(S.st?S.st.peers.find(p=>pk(p)==x.peer):0);
+   return `<div class="f"><div class="fi">${icon(x.name)}</div><div class="nm"><b>${esc(x.name)}</b><div class="mut">${x.kind=='send'?'→':'←'} ${esc(pe?pname(pe):x.peer)} · ${x.state=='run'?sz(x.rate)+'/s':x.state=='ok'?'✔ listo':'✖ '+esc(x.err)}</div>${x.state=='run'?`<div class="bar"><i style="width:${pct}%"></i></div>`:''}</div>${x.state=='run'?`<b>${Math.round(pct)}%</b>`:''}</div>`}).join('');
+  if(!run.length&&S.tr.some(x=>x.state=='ok'&&!S.rate[x.id].seen)){S.tr.forEach(x=>S.rate[x.id].seen=1);if(S.tab=='files')files()}
+ }catch(e){}
+ trPoll.t=setTimeout(()=>trPoll(),S.tr.some(x=>x.state=='run')?700:3500)}
+
+/* ---- archivos ---- */
+async function files(){const r=await api('/api/files').catch(()=>({files:[]}));S.files=r.files;
+ $('#flist').innerHTML=r.files.length?r.files.map((f,i)=>{const a=f.apk;return `<div class="f"><div class="fi">${icon(f.name)}</div><div class="nm"><b>${esc(f.name)}</b><span class="mut">${sz(f.size)}${a?' · '+esc(a.package||a.kind):''}</span></div>
+  ${a?`<span class="pill ${a.verdict.split(' ')[0]}" onclick="why(${i})">${esc(a.verdict)}</span>`:''}</div>
+  <div class="row" style="padding:0 0 10px 56px;gap:8px"><button class="btn sm" onclick="oneSend(${i})">Enviar</button>${a&&S.st&&S.st.android&&(a.kind=='apk'||a.kind=='bundle')?`<button class="btn s sm" onclick="inst(${i})">Instalar</button>`:''}<button class="btn s sm" onclick="saveF(${i})">Guardar</button><button class="btn s sm" onclick="delF(${i})">🗑</button></div>
+  ${a?`<div class="why" id="why${i}" hidden>${a.reasons.map(esc).join('<br>')}</div>`:''}`}).join(''):'<div class="empty"><b>📂</b>Carpeta vacía.<br>Añade un APK o lo que quieras pasar.</div>'}
+window.why=i=>{const d=$('#why'+i);d.hidden=!d.hidden};
+window.oneSend=i=>pickPeer('¿A quién se lo envías?',u=>sendFiles([S.files[i].name],u));
+window.inst=i=>{const f=S.files[i];if(f.apk.verdict=='No compatible'&&!confirm('El inspector dice que NO es compatible:\n'+f.apk.reasons.join('\n')+'\n\n¿Intentar instalar igual?'))return;api('/api/install',{name:f.name}).catch(e=>toast(e.message))};
+window.saveF=i=>api('/api/save',{name:S.files[i].name}).then(r=>toast('Guardado en Descargas/Encima')).catch(e=>toast(e.message));
+window.delF=i=>{if(confirm('¿Borrar '+S.files[i].name+'?'))api('/api/delete_file',{name:S.files[i].name}).then(files)};
+async function loadApps(){if(!S.st||!S.st.android)return;if(!S.apps){$('#alist').innerHTML='<div class="empty" style="grid-column:1/-1">Cargando apps…</div>';try{S.apps=(await api('/api/apps')).apps}catch(e){return toast(e.message)}}drawApps()}
+function drawApps(){const q=$('#aq').value.toLowerCase();$('#alist').innerHTML=(S.apps||[]).filter(a=>a.name.toLowerCase().includes(q)).map(a=>`<div class="ap" onclick="shareApp('${esc(a.package)}','${esc(a.name)}')">${av({id:a.package,name:a.name},50)}<b>${esc(a.name)}</b><span class="mut">${esc(a.version)} · ${sz(a.size)}</span></div>`).join('')}
+$('#aq').oninput=drawApps;
+window.shareApp=(pkg,name)=>{toast('Preparando '+name+'…');api('/api/apps/export',{package:pkg}).then(r=>{files();pickPeer('Enviar '+name+' a…',u=>sendFiles([r.file],u))}).catch(e=>toast(e.message))};
+function renderFpeers(){const ps=S.st?S.st.peers.filter(online):[];if(!S.peerSel&&ps[0])S.peerSel=pk(ps[0]);
+ $('#fpeers').innerHTML=ps.length?ps.map(p=>`<div class="chip ${pk(p)==S.peerSel?'on':''}" onclick="S.peerSel='${esc(pk(p))}';renderFpeers()">${av(pav(p),30)}${esc(pname(p))}</div>`).join(''):'';
+ if(!ps.length){$('#plist').innerHTML='<div class="empty"><b>🛰️</b>No hay vecinos conectados.</div>';return}
+ api('/api/peerfiles',{peer:S.peerSel}).then(r=>{$('#plist').innerHTML=r.files.length?r.files.map(f=>`<div class="f"><div class="fi">${icon(f.name)}</div><div class="nm"><b>${esc(f.name)}</b><span class="mut">${sz(f.size)}</span></div><button class="btn sm" onclick="getF('${esc(S.peerSel)}','${esc(f.name)}')">Traer</button></div>`).join(''):'<div class="empty"><b>📭</b>Ese vecino no comparte nada.</div>'}).catch(()=>$('#plist').innerHTML='<div class="empty"><b>📡</b>Sin enlace con ese vecino.</div>')}
+window.getF=async(p,n)=>{try{await api('/api/fetch',{peer:p,name:n});toast('Descargando…');trPoll(true);go('home')}catch(e){toast(e.message)}};
+
+/* ---- chat ---- */
+function contacts(){const m={};Object.entries(S.prof).forEach(([k,v])=>{if(k!=ME())m[k]={id:k,...v}});S.inbox.filter(x=>!x.mine).forEach(x=>{if(!m[x.from]){const [e,c]=(x.av||'').split('|');m[x.from]={id:x.from,name:x.fname||x.from,emoji:e,color:c}}});return Object.values(m)}
+function renderRcp(){const cs=contacts();$('#rcp').innerHTML=`<div class="chip ${S.to=='*'?'on':''}" onclick="S.to='*';renderRcp()"><div class="av" style="width:30px;height:30px;background:#fff2;font-size:15px">📢</div>Todos</div>`+cs.map(c=>`<div class="chip ${S.to==c.id?'on':''}" onclick="S.to='${esc(c.id)}';renderRcp()">${av(c,30)}${esc(c.name||c.id)}</div>`).join('')}
+async function inbox(){const r=await api('/api/inbox').catch(()=>null);if(!r)return;S.inbox=r.msgs;S.prof=r.profiles;const box=$('#msgs'),sc=$('main');
+ const near=sc.scrollHeight-sc.scrollTop-sc.clientHeight<160;const mep={...(S.st?S.st.profile:{}),id:ME()};
+ if(r.msgs.length)box.innerHTML=r.msgs.map(m=>{const p=m.mine?mep:(S.prof[m.from]?{...S.prof[m.from],id:m.from}:{id:m.from,name:m.fname,emoji:(m.av||'').split('|')[0],color:(m.av||'').split('|')[1]});
+  return `<div class="m ${m.mine?'me':''}">${av(p,34)}<div><div class="bub">${esc(m.text)}</div><div class="meta">${m.e2e?'🔒 ':''}${m.mine?'para '+(m.to=='*'?'todos':esc((S.prof[m.to]||{}).name||m.to)):esc(m.fname||m.from)} · ${ago(m.age)}${m.hops?` · <span class="hop">↪ ${m.hops} salto${m.hops>1?'s':''}</span>`:''}</div></div></div>`}).join('');
+ renderRcp();if(near)sc.scrollTop=1e9}
+$('#send').onclick=async()=>{const t=$('#txt').value.trim();if(!t)return;try{await api('/api/send',{to:S.to,text:t});$('#txt').value='';inbox();toast('En cola · saldrá con el próximo vecino')}catch(e){toast(e.message)}};
+$('#txt').onkeydown=e=>e.key=='Enter'&&$('#send').click();
+
+/* ---- red / yo ---- */
+function net(s){const me=s.profile;
+ $('#mecard').innerHTML=`<div class="row">${av({...me,id:s.node},64)}<div class="grow"><h2>${esc(me.name)}</h2><div class="mut">${esc(me.status||'Sin estado')}</div><div class="mut">ID ${esc(s.node)}</div></div><button class="btn s sm" onclick="profileSheet(false)">Editar</button></div>`;
+ $('#acc').classList.toggle('on',s.accept);
+ $('#peers').innerHTML=s.peers.length?s.peers.map(p=>`<div class="f"><span class="dot ${online(p)?'on':''}"></span>${av(pav(p),38)}<div class="nm"><b>${esc(pname(p))}</b><span class="mut">${esc(p.host)}:${p.port}</span></div><button class="btn s sm" onclick="delPeer('${esc(pk(p))}')">✕</button></div>`).join(''):'<div class="empty"><b>🛰️</b>Sin vecinos.</div>';
+ const opts=s.peers.map(p=>`<option value="${esc(pk(p))}">${esc(pname(p))}</option>`).join(''),h=$('#chost').value;$('#chost').innerHTML='<option value="">Sala en este teléfono</option>'+opts;$('#chost').value=h;
+ $('#about').textContent='Encima v'+s.version+' · nativa · cifrada · sin anuncios · '+(s.device.abis||[]).join('/')+' · SDK '+s.device.sdk}
+async function addPeer(u){u=u.trim();if(!u)return;await api('/api/peers',{url:u});status();toast('Vecino añadido');api('/api/sync',{}).then(status)}
+$('#padd').onclick=()=>{addPeer($('#purl').value);$('#purl').value=''};
+$('#padd2').onclick=()=>sheet(`<h2>Añadir vecino</h2><p class="mut" style="margin:6px 0 12px">Escribe la dirección que le sale en "Recibir".</p><input id="pu" placeholder="192.168.43.1:8080"><button class="btn" style="width:100%;margin-top:12px" onclick="addPeer($('#pu').value);closeSheet()">Añadir</button>`);
+window.delPeer=async k=>{await api('/api/peers/del',{key:k});status()};
+$('#sy').onclick=async()=>{toast('Sincronizando…');await api('/api/sync',{}).catch(()=>0);status();inbox()};
+$('#exp').onclick=async()=>{try{const r=await api('/api/backup',{});await api('/api/save',{name:r.file});toast('Respaldo en Descargas/Encima')}catch(e){toast(e.message)}};
+$('#imp').onclick=async()=>{const n=(await pickNative()).filter(x=>x.endsWith('.json'));if(!n.length)return toast('Elige el archivo encima-respaldo.json');try{const r=await api('/api/restore',{name:n[0]});toast(r.added+' mensajes importados');inbox();files()}catch(e){toast(e.message)}};
+
+/* ---- voz (WebRTC en malla; señalización por el nodo elegido) ---- */
+let call=null;
+const csig=(to,data)=>api('/api/call/signal',{host:call.host,room:call.room,to,data});
+function mkpc(id){const pc=new RTCPeerConnection({iceServers:[]});call.stream.getTracks().forEach(t=>pc.addTrack(t,call.stream));
+ pc.onicecandidate=e=>e.candidate&&csig(id,{ice:e.candidate}).catch(()=>0);
+ pc.ontrack=e=>{let a=document.getElementById('a'+id);if(!a){a=document.createElement('audio');a.id='a'+id;a.autoplay=true;$('#audios').append(a)}a.srcObject=e.streams[0]};
+ call.pcs[id]=pc;return pc}
+async function cpoll(){
+ try{const r=await api('/api/call/poll',{host:call.host,room:call.room,since:call.since});
+  if(call.down){call.down=false;await api('/api/call/join',{host:call.host,room:call.room,name:S.st.profile.name})}
+  call.since=r.seq;call.fails=0;const others=r.peers.filter(p=>p.id!==ME());
+  $('#cstat').textContent='En llamada · '+(others.length+1)+' persona(s)';
+  $('#cpeers').innerHTML=others.map(p=>`<div class="f"><span class="dot on"></span><div class="nm"><b>${esc(p.name||p.id)}</b></div></div>`).join('');
+  for(const p of others)if(!call.pcs[p.id]){const pc=mkpc(p.id);if(ME()<p.id){await pc.setLocalDescription(await pc.createOffer());csig(p.id,{sdp:pc.localDescription})}}
+  for(const id in call.pcs)if(!others.find(p=>p.id===id)){call.pcs[id].close();delete call.pcs[id];document.getElementById('a'+id)?.remove()}
+  for(const ev of r.events){const pc=call.pcs[ev.from]||mkpc(ev.from),d=ev.data;
+   if(d.sdp){await pc.setRemoteDescription(d.sdp);if(d.sdp.type=='offer'){await pc.setLocalDescription(await pc.createAnswer());csig(ev.from,{sdp:pc.localDescription})}}
+   else if(d.ice)await pc.addIceCandidate(d.ice).catch(()=>0)}
+ }catch(e){call.fails++;if(call.fails>=3){call.down=true;$('#cstat').textContent='⚠️ Enlace caído, reintentando… (tus mensajes siguen en cola)'}}}
+$('#cjoin').onclick=async()=>{
+ if(call){clearInterval(call.timer);api('/api/call/leave',{host:call.host,room:call.room}).catch(()=>0);call.stream.getTracks().forEach(t=>t.stop());Object.values(call.pcs).forEach(p=>p.close());call=null;
+  $('#audios').innerHTML='';$('#cpeers').innerHTML='';$('#cstat').textContent='Sin llamada.';$('#cjoin').textContent='🎙️ Entrar a la llamada';$('#cjoin').className='btn';return}
+ if(!navigator.mediaDevices)return toast('El micrófono requiere abrir Encima en localhost');
+ try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  call={host:$('#chost').value,room:$('#room').value||'la-esquina',stream,pcs:{},since:0,fails:0,down:false};
+  await api('/api/call/join',{host:call.host,room:call.room,name:S.st.profile.name});
+  call.timer=setInterval(cpoll,1500);cpoll();$('#cjoin').textContent='Colgar';$('#cjoin').className='btn r'}
+ catch(e){toast('No se pudo entrar: '+e.message);call=null}};
+
+/* ---- jugadas (automatizaciones) ---- */
+const TN={msg:'Llega un mensaje',file:'Llega un archivo',apk:'Llega un APK',peer:'Un vecino conecta o cae',hook:'Llega un aviso de un vecino',timer:'Cada cierto tiempo'};
+const AN={send:'Enviar un mensaje',notify:'Notificación en el teléfono',vibrate:'Vibrar',hook:'Avisar a un vecino'};
+const TF={msg:[['from','De (ID; vacío = cualquiera)'],['contains','Contiene (opcional)']],file:[['ext','Extensión, ej. .pdf (vacío = todas)']],apk:[['verdict','Compatible / Actualizar / No compatible (vacío = todos)']],peer:[['state','up o down (vacío = ambos)']],hook:[['name','Nombre del aviso']],timer:[['every','Cada cuántos segundos (mín. 10)']]};
+const AF={send:[['to','Para: ID, {from} o *'],['text','Texto']],notify:[['title','Título'],['text','Texto']],vibrate:[],hook:[['peer','Vecino (URL) o all'],['name','Nombre del aviso'],['text','Contenido']]};
+const opts=o=>Object.entries(o).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+const fld=(box,spec)=>$(box).innerHTML=spec.map(([k,p])=>`<input data-k="${k}" placeholder="${esc(p)}">`).join('');
+const grab=box=>Object.fromEntries($$(box+' input').map(i=>[i.dataset.k,i.value.trim()]));
+$('#rtr').innerHTML=opts(TN);$('#rac').innerHTML=opts(AN);
+$('#rtr').onchange=()=>fld('#rtf',TF[$('#rtr').value]);$('#rac').onchange=()=>fld('#raf',AF[$('#rac').value]);$('#rtr').onchange();$('#rac').onchange();
+const PRE=[
+ {name:'Auto-respuesta a "hola"',trigger:{type:'msg',contains:'hola'},actions:[{type:'send',to:'{from}',text:'Estoy en la calle, te respondo luego'}]},
+ {name:'Avisarme de APKs',trigger:{type:'apk'},actions:[{type:'notify',title:'APK nuevo',text:'{package}: {verdict}'}]},
+ {name:'Vecino caído',trigger:{type:'peer',state:'down'},actions:[{type:'notify',title:'Se cayó un vecino',text:'{peer}'},{type:'vibrate'}]},
+ {name:'Timbre cada hora',trigger:{type:'timer',every:3600},actions:[{type:'notify',title:'Encima',text:'Sigo vivo · {time}'}]}];
+$('#presets').innerHTML=PRE.map((p,i)=>`<button class="btn s sm" onclick="addPre(${i})">+ ${esc(p.name)}</button>`).join('');
+window.addPre=async i=>{try{await api('/api/rules/save',PRE[i]);toast('Jugada creada');rules()}catch(e){toast(e.message)}};
+$('#radd').onclick=async()=>{try{await api('/api/rules/save',{name:$('#rname').value||'Jugada',trigger:{type:$('#rtr').value,...grab('#rtf')},actions:[{type:$('#rac').value,...grab('#raf')}]});
+ $('#rname').value='';$$('#rtf input,#raf input').forEach(i=>i.value='');toast('Jugada guardada');rules()}catch(e){toast(e.message)}};
+const desc=r=>{const t=r.trigger;return esc(TN[t.type])+(t.contains?` con “${esc(t.contains)}”`:'')+(t.ext?' '+esc(t.ext):'')+(t.every?` (${t.every}s)`:'')+' → '+r.actions.map(a=>esc(AN[a.type])).join(' + ')};
+async function rules(){try{const r=await api('/api/rules');
+ $('#rlist').innerHTML=r.rules.length?r.rules.map(x=>`<div class="card"><div class="row"><b class="grow">${esc(x.name)}</b><span class="mut">${x.runs} ejec.</span></div><p class="mut" style="margin:4px 0 10px">${desc(x)}</p>
+  <div class="row"><button class="btn sm ${x.enabled?'':'s'}" onclick="rTog(${x.id},${!x.enabled})">${x.enabled?'Activa':'Pausada'}</button><button class="btn s sm" onclick="rTest(${x.id})">Probar</button><button class="btn s sm" onclick="rDel(${x.id})">✕</button></div></div>`).join(''):'<div class="empty"><b>⚡</b>Sin jugadas.<br>Toca una rápida o arma la tuya.</div>';
+ $('#rlog').innerHTML=r.log.length?r.log.slice(0,12).map(l=>`<div class="f"><span class="dot ${l.ok?'on':''}"></span><div class="nm"><b>${esc(l.name)}</b><span class="mut" style="white-space:normal">${esc(l.info)}</span></div><span class="mut">${ago(Math.max(0,Date.now()/1e3-l.at))}</span></div>`).join(''):'<div class="empty">Aún no ha corrido nada.</div>'}catch(e){}}
+window.rTog=async(i,e)=>{await api('/api/rules/toggle',{id:i,enabled:e});rules()};window.rDel=async i=>{await api('/api/rules/del',{id:i});rules()};
+window.rTest=async i=>{const r=await api('/api/rules/test',{id:i});toast(r.ok?'Funcionó: '+r.info:'Falló: '+r.info);rules()};
+
+status();inbox();trPoll();setInterval(status,4000);setInterval(()=>S.tab=='chat'&&inbox(),3000);setInterval(()=>S.tab=='rules'&&rules(),5000);
+</script></body></html>

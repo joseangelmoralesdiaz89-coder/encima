@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Pruebas del motor (cifrado, relevo, archivos, inspector, jugadas) en el JDK. Uso: bash test/run.sh
+set -e
+cd "$(dirname "$0")/.."
+python3 test/make_fixtures.py
+rm -rf /tmp/enc-out && mkdir /tmp/enc-out
+if command -v javac >/dev/null; then JAVAC=javac; else JAVAC="java -m jdk.compiler/com.sun.tools.javac.Main"; fi
+$JAVAC -encoding UTF-8 -d /tmp/enc-out app/src/main/java/com/encima/core/*.java test/T1.java test/T2.java
+java -Dfile.encoding=UTF-8 -cp /tmp/enc-out T1
+java -Dfile.encoding=UTF-8 -cp /tmp/enc-out T2
