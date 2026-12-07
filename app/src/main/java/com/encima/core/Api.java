@@ -155,11 +155,10 @@ public final class Api {
     }
 
     static String exportAppFile(Host h, File sharedDir, String pkg) throws IOException {
-        Host h = c.node.host;
         List<File> apks = h.appApks(pkg);
         if (apks.isEmpty()) throw new IllegalArgumentException("no encontré esa app");
         String stem = pkg.replaceAll("[^\\w.-]+", "_").replaceAll("^_+|_+$", "");
-        if (stem.isEmpty()) stem = pkg;
+        if (stem.isEmpty()) stem = "app";
         if (stem.length() > 80) stem = stem.substring(0, 80);
         String name = stem + (apks.size() > 1 ? ".apks" : ".apk");
         File part = new File(sharedDir, name + ".part");
