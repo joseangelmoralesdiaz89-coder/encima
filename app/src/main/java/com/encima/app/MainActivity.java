@@ -198,6 +198,15 @@ public class MainActivity extends Activity {
                     }
                     try {
                         switch (path) {
+                            case "/api/hotspot/status": {
+                                boolean act = hotspotRes != null;
+                                String body = "{\"ok\":" + true + ",\"active\":" + act
+                                    + ",\"ssid\":\"" + (hotspotSsid == null ? "" : hotspotSsid) + "\""
+                                    + ",\"pass\":\"" + (hotspotPass == null ? "" : hotspotPass) + "\""
+                                    + ",\"error\":\"" + (hotspotErr == null ? "" : hotspotErr) + "\"}";
+                                reply(cb, body);
+                                break;
+                            }
                             case "/api/hotspot/start":
                                 reply(cb, startLocalHotspot());
                                 return;

@@ -340,6 +340,35 @@ status();inbox();trPoll();setInterval(status,4000);setInterval(()=>S.tab=='chat'
       <button onclick="encimaStartHs()" style="flex:1;background:#16a34a;color:#fff;border:none;border-radius:8px;padding:7px;font-weight:bold">Crear Señal</button>
       <button onclick="encimaStopHs()" style="background:#dc2626;color:#fff;border:none;border-radius:8px;padding:7px">Apagar</button>
     </div>
+<div id="zapya-join-box" style="margin-top:8px;display:flex;gap:6px;align-items:center;">
+  <input id="zapya-join-input" type="text" placeholder="IP o ID para unirte (ej. 192.168.49.1)" style="flex:1;padding:7px 9px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid rgba(255,255,255,0.18);font-size:12px;" />
+  <button id="zapya-join-btn" type="button" style="padding:7px 11px;border-radius:8px;border:0;background:#2563eb;color:#fff;font-weight:bold;font-size:12px;">Unirse</button>
+</div>
+<script>
+(function(){
+  const inp = document.getElementById("zapya-join-input");
+  const btn = document.getElementById("zapya-join-btn");
+  if (!btn || !inp) return;
+  btn.onclick = async () => {
+    const val = (inp.value || "").trim();
+    if (!val) {
+      if (typeof encimaToast === "function") encimaToast("Escribe IP o ID del grupo");
+      return;
+    }
+    try {
+      if (typeof encimaRpc === "function") {
+        await encimaRpc("/api/peers/add", {addr: val, ip: val, id: val});
+      } else {
+        await fetch("/api/peers/add", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({addr:val, ip:val, id:val})});
+      }
+      if (typeof encimaToast === "function") encimaToast("Conectando a " + val);
+    } catch (e) {
+      if (typeof encimaToast === "function") encimaToast("Error al unirte a " + val);
+    }
+  };
+})();
+</script>
+
     <div id="hs-info" style="background:#0b0d12;padding:8px;border-radius:8px;margin-bottom:10px;word-break:break-all;color:#93c5fd">Apagada</div>
     <div style="font-weight:bold;margin-bottom:6px">📱 APKs del Otro Dispositivo</div>
     <div style="display:flex;gap:6px;margin-bottom:8px">
@@ -429,143 +458,6 @@ async function encimaLoadPeerApps() {
 </script>
 
 
-<!-- ZAPYA_PANEL_START -->
-<section id="zapya-local-box" style="margin:14px 0;padding:12px;border-radius:14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-    <div>
-      <div style="font-weight:700;font-size:14px;">Grupo / Señal Local (Estilo Zapya)</div>
-      <div id="zapya-signal-info" style="font-size:12px;opacity:0.85;">Sin señal activa</div>
-    </div>
-    <div style="display:flex;gap:8px;">
-      <button id="zapya-start-btn" type="button" style="padding:8px 12px;border-radius:10px;border:0;background:#16a34a;color:#fff;font-weight:600;">Crear Grupo</button>
-      <button id="zapya-stop-btn" type="button" style="padding:8px 12px;border-radius:10px;border:0;background:#dc2626;color:#fff;font-weight:600;">Apagar</button>
-    </div>
-  </div>
 
-  <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.1);">
-    <div style="font-weight:700;font-size:13px;margin-bottom:6px;">APKs del dispositivo conectado</div>
-    <div style="display:flex;gap:8px;align-items:center;">
-      <select id="zapya-peer-select" style="flex:1;padding:8px;border-radius:10px;background:#141824;color:#fff;border:1px solid rgba(255,255,255,0.2);">
-        <option value="">Buscando dispositivos...</option>
-      </select>
-      <button id="zapya-load-apps-btn" type="button" style="padding:8px 12px;border-radius:10px;border:0;background:#2563eb;color:#fff;font-weight:600;">Ver APKs</button>
-    </div>
-    <div id="zapya-apps-list" style="margin-top:8px;font-size:12px;"></div>
-  </div>
-</section>
-<script>
-(function(){
-  const infoEl = document.getElementById("zapya-signal-info");
-  const selEl = document.getElementById("zapya-peer-select");
-  const listEl = document.getElementById("zapya-apps-list");
-  const startBtn = document.getElementById("zapya-start-btn");
-  const stopBtn = document.getElementById("zapya-stop-btn");
-  const loadBtn = document.getElementById("zapya-load-apps-btn");
-
-  async function postJson(url, body){
-    const res = await fetch(url, {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify(body || {})
-    });
-    return await res.json();
-  }
-
-  async function refreshPeers(){
-    try {
-      const r = await fetch("/api/state");
-      if (!r.ok) return;
-      const data = await r.json();
-      const peers = Array.isArray(data.peers) ? data.peers : [];
-      const prev = selEl.value;
-      if (!peers.length) {
-        selEl.innerHTML = '<option value="">No hay dispositivos conectados</option>';
-        return;
-      }
-      selEl.innerHTML = peers.map(p => {
-        const key = p.id || p.ip || p.addr || "";
-        const label = (p.name || "Vecino") + " (" + key + ")";
-        return '<option value="' + encodeURIComponent(key) + '">' + label + '</option>';
-      }).join("");
-      if (prev) selEl.value = prev;
-    } catch (e) {}
-  }
-
-  if (startBtn) {
-    startBtn.onclick = async () => {
-      infoEl.textContent = "Creando señal local...";
-      try {
-        const r = await postJson("/api/hotspot/start", {});
-        if (r.ssid) {
-          infoEl.textContent = "Red: " + r.ssid + " | Clave: " + (r.pass || "");
-        } else if (r.error) {
-          infoEl.textContent = "Aviso: " + r.error;
-        } else {
-          infoEl.textContent = "Señal iniciada";
-        }
-      } catch (e) {
-        infoEl.textContent = "Error al crear señal";
-      }
-    };
-  }
-
-  if (stopBtn) {
-    stopBtn.onclick = async () => {
-      try {
-        await postJson("/api/hotspot/stop", {});
-        infoEl.textContent = "Señal apagada";
-      } catch (e) {
-        infoEl.textContent = "No se pudo apagar";
-      }
-    };
-  }
-
-  if (loadBtn) {
-    loadBtn.onclick = async () => {
-      const peer = decodeURIComponent(selEl.value || "");
-      if (!peer) {
-        listEl.textContent = "Selecciona un dispositivo conectado primero.";
-        return;
-      }
-      listEl.textContent = "Cargando APKs...";
-      try {
-        const r = await postJson("/api/peer/apps", {peer});
-        const apps = Array.isArray(r.apps) ? r.apps : [];
-        if (!apps.length) {
-          listEl.textContent = r.error || "No se recibieron APKs del dispositivo.";
-          return;
-        }
-        listEl.innerHTML = apps.map(a => {
-          const pkg = typeof a === "string" ? a : (a.package || a.pkg || a.name || "");
-          const label = (typeof a === "object" && a.label) ? a.label : pkg;
-          return '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.07);">' +
-                 '<span>' + label + '</span>' +
-                 '<button type="button" data-pkg="' + pkg + '" class="zapya-exp-btn" style="padding:4px 8px;border-radius:8px;border:0;background:#0ea5e9;color:#fff;">Bajar APK</button>' +
-                 '</div>';
-        }).join("");
-
-        listEl.querySelectorAll(".zapya-exp-btn").forEach(btn => {
-          btn.onclick = async () => {
-            const pkg = btn.getAttribute("data-pkg");
-            btn.textContent = "...";
-            try {
-              const ex = await postJson("/api/peer/export_app", {peer, package: pkg});
-              btn.textContent = ex.file ? "Listo" : "Error";
-            } catch (e) {
-              btn.textContent = "Error";
-            }
-          };
-        });
-      } catch (e) {
-        listEl.textContent = "Error consultando APKs remotas.";
-      }
-    };
-  }
-
-  refreshPeers();
-  setInterval(refreshPeers, 2500);
-})();
-</script>
-<!-- ZAPYA_PANEL_END -->
 
 </body></html>
