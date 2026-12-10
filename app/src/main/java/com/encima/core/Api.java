@@ -88,8 +88,25 @@ public final class Api {
             }
             case "/api/fetchapp":
                 return Json.of("id", c.files.spawnApp(c.net.findPeer(Json.s(d, "peer")), Json.s(d, "package")));
-            case "/api/send":
-                return Json.of("id", n.send(Json.s(d, "to", "*"), Json.s(d, "text"), Json.n(d, "ttl", 86400), (int) Json.n(d, "max_hops", 8)));
+            case "/api/send": {
+                String to = Json.s(d, "to", "*");
+                // a una persona o grupo el mensaje espera hasta 7 días (se entrega cuando se encuentren); al general, 1 día
+                return Json.of("id", n.send(to, Json.s(d, "text"), Json.n(d, "ttl", "*".equals(to) ? 86400 : 7 * 86400), (int) Json.n(d, "max_hops", 8)));
+            }
+            case "/api/friend":
+                n.setFriend(Json.s(d, "id"), Json.b(d, "on", true));
+                return Json.of("ok", true);
+            case "/api/discover":
+                c.net.burst();
+                c.net.kick();
+                return Json.of("ok", true);
+            case "/api/scan": {
+                final Net net = c.net;
+                Thread t = new Thread(() -> net.scanLocal(), "encima-scan-now");
+                t.setDaemon(true);
+                t.start();
+                return Json.of("started", true);
+            }
             case "/api/accept":
                 n.accept = Json.b(d, "on", true);
                 return Json.of("accept", n.accept);

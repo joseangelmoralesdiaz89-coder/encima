@@ -46,7 +46,6 @@ import java.util.concurrent.Executors;
 public class MainActivity extends Activity {
     private static final int REQ_PICK = 1, REQ_MIC = 2, REQ_NOTIF = 3, REQ_STORAGE = 4, REQ_PHOTO = 5, REQ_HOTSPOT = 6;
     static volatile boolean visible = false;
-    private int hotspotCb = 0;
     private static final String ORIGIN = "encima.app";
 
     private WebView web;
@@ -226,11 +225,17 @@ public class MainActivity extends Activity {
                                 openFile(cb, c.files.fileOf(Json.s(Json.obj(body), "name")));
                                 return;
                             case "/api/group_start":
-                                startGroup(cb);
+                                startGroup(cb, Json.s(Json.obj(body), "name"));
                                 return;
                             case "/api/group_stop":
-                                GroupHotspot.stop();
+                                GroupNet.stop(MainActivity.this);
                                 reply(cb, "{\"ok\":true}");
+                                return;
+                            case "/api/group_scan":
+                                scanGroups(cb, !Json.b(Json.obj(body), "quiet", false));
+                                return;
+                            case "/api/group_join":
+                                joinGroup(cb, Json.s(Json.obj(body), "ssid"));
                                 return;
                             case "/api/open_settings":
                                 openSettings(cb, Json.s(Json.obj(body), "what"));
@@ -333,32 +338,92 @@ public class MainActivity extends Activity {
         });
     }
 
-    // ---------------- crear grupo (zona Wi-Fi local) ----------------
-    private void startGroup(final int cb) {
-        final String perm = Build.VERSION.SDK_INT >= 33 ? Manifest.permission.NEARBY_WIFI_DEVICES : Manifest.permission.ACCESS_FINE_LOCATION;
-        if (Build.VERSION.SDK_INT >= 26 && checkSelfPermission(perm) != PackageManager.PERMISSION_GRANTED) {
-            hotspotCb = cb;
-            ui.post(new Runnable() {
-                @Override
-                public void run() {
-                    requestPermissions(new String[]{perm}, REQ_HOTSPOT);
-                }
-            });
-            return;
-        }
-        launchHotspot(cb);
+    // ---------------- grupos de Wi-Fi: crear / buscar / unirse (automático) ----------------
+    private Runnable afterWifiPerm, deniedWifiPerm;
+
+    private boolean wifiPermOk() {
+        String perm = Build.VERSION.SDK_INT >= 33 ? Manifest.permission.NEARBY_WIFI_DEVICES : Manifest.permission.ACCESS_FINE_LOCATION;
+        return Build.VERSION.SDK_INT < 26 || checkSelfPermission(perm) == PackageManager.PERMISSION_GRANTED;
     }
 
-    private void launchHotspot(final int cb) {
+    /** Ejecuta ok cuando hay permiso de Wi-Fi cercano. Si no lo hay: lo pide (ask) o llama a denied. */
+    private void withWifiPerm(boolean ask, final Runnable ok, Runnable denied) {
+        if (wifiPermOk()) {
+            ui.post(ok);
+            return;
+        }
+        if (!ask) {
+            denied.run();
+            return;
+        }
+        afterWifiPerm = ok;
+        deniedWifiPerm = denied;
+        final String perm = Build.VERSION.SDK_INT >= 33 ? Manifest.permission.NEARBY_WIFI_DEVICES : Manifest.permission.ACCESS_FINE_LOCATION;
         ui.post(new Runnable() {
             @Override
             public void run() {
-                GroupHotspot.start(MainActivity.this, new GroupHotspot.Done() {
+                requestPermissions(new String[]{perm}, REQ_HOTSPOT);
+            }
+        });
+    }
+
+    private static final String NO_PERM = "{\"ok\":false,\"groups\":[],\"needPerm\":true,\"message\":\"Sin el permiso de Wi-Fi cercano no puedo crear ni buscar grupos. Puedes hacerlo a mano desde Ajustes.\"}";
+
+    private void startGroup(final int cb, final String name) {
+        withWifiPerm(true, new Runnable() {
+            @Override
+            public void run() {
+                GroupNet.start(MainActivity.this, name, new GroupNet.Done() {
                     @Override
                     public void onResult(boolean ok, String ssid, String pass, String message) {
                         reply(cb, Json.str(Json.of("ok", ok, "ssid", ssid, "pass", pass, "message", message)));
                     }
                 });
+            }
+        }, new Runnable() {
+            @Override
+            public void run() {
+                reply(cb, NO_PERM);
+            }
+        });
+    }
+
+    private void scanGroups(final int cb, boolean ask) {
+        withWifiPerm(ask, new Runnable() {
+            @Override
+            public void run() {
+                GroupNet.scan(MainActivity.this, new GroupNet.Found() {
+                    @Override
+                    public void onGroups(List<String> ssids, String message) {
+                        List<Object> g = new ArrayList<>();
+                        for (String s : ssids) g.add(Json.of("ssid", s, "name", s.substring(GroupNet.PREFIX.length())));
+                        reply(cb, Json.str(Json.of("groups", g, "message", message)));
+                    }
+                });
+            }
+        }, new Runnable() {
+            @Override
+            public void run() {
+                reply(cb, NO_PERM);
+            }
+        });
+    }
+
+    private void joinGroup(final int cb, final String ssid) {
+        withWifiPerm(true, new Runnable() {
+            @Override
+            public void run() {
+                GroupNet.join(MainActivity.this, ssid, new GroupNet.Done() {
+                    @Override
+                    public void onResult(boolean ok, String s, String pass, String message) {
+                        reply(cb, Json.str(Json.of("ok", ok, "ssid", s, "message", message)));
+                    }
+                });
+            }
+        }, new Runnable() {
+            @Override
+            public void run() {
+                reply(cb, NO_PERM);
             }
         });
     }
@@ -414,11 +479,11 @@ public class MainActivity extends Activity {
             if (ok) pendingPerm.grant(pendingPerm.getResources());
             else pendingPerm.deny();
             pendingPerm = null;
-        } else if (rc == REQ_HOTSPOT && hotspotCb != 0) {
-            int cb = hotspotCb;
-            hotspotCb = 0;
-            if (ok) launchHotspot(cb);
-            else reply(cb, "{\"ok\":false,\"message\":\"Sin el permiso de Wi-Fi cercano no puedo crear el grupo. Puedes encender la zona Wi-Fi desde Ajustes.\"}");
+        } else if (rc == REQ_HOTSPOT) {
+            Runnable r = ok ? afterWifiPerm : deniedWifiPerm;
+            afterWifiPerm = null;
+            deniedWifiPerm = null;
+            if (r != null) ui.post(r);
         } else if (rc == REQ_STORAGE && afterStorage != null) {
             final Runnable r = afterStorage;
             afterStorage = null;

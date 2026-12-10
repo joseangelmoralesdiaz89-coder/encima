@@ -95,6 +95,7 @@ input:focus{border-color:var(--c3)}
     <button class="bigb a" id="bcreate"><div class="bigc"><i></i><b><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M2.5 19c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5z"/><path d="M15.5 14c3 0 6 1.7 6 4.8h-5c0-1.8-.5-3.4-1.9-4.4z"/></svg></b></div><strong>Crear grupo</strong></button>
     <button class="bigb b" id="bjoin"><div class="bigc"><i></i><b><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.6"/><path d="M3 20c0-3.8 3.1-6 7-6s7 2.2 7 6z"/><path d="M19.5 5.5v6M16.5 8.5h6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></b></div><strong>Unirse a grupo</strong></button>
   </div>
+  <div id="newnear"></div><div id="grpfound"></div>
   <div class="card"><div class="row"><h3 class="grow">Dispositivos en la red</h3><button class="btn s sm" id="padd2">Añadir</button></div><div id="near" class="plist" style="margin-top:10px"></div></div>
   <button class="send" id="bsend" style="display:none">🚀 ENVIAR ARCHIVOS</button>
   <div class="card" id="trcard" style="display:none"><h3>Transferencias</h3><div id="tr"></div></div>
@@ -119,7 +120,7 @@ input:focus{border-color:var(--c3)}
 
 <section class="tab" id="t-chat">
   <div id="c-top"><div class="seg" id="cseg"><button class="on" data-s="msg">Chats</button><button data-s="voz">Voz</button></div></div>
-  <div id="c-list"><div class="card"><div class="row"><h3 class="grow">Conversaciones</h3><button class="btn sm" id="newchat">＋ Nuevo</button></div><div id="convs"></div></div></div>
+  <div id="c-list"><div class="card" id="friends"></div><div class="card" style="margin-top:14px"><div class="row"><h3 class="grow">Conversaciones</h3><button class="btn sm" id="newchat">＋ Nuevo</button></div><div id="convs"></div></div></div>
   <div id="c-view" hidden>
     <div class="chead"><button class="ib" id="cback">‹</button><div id="chav"></div><div class="grow" id="chtt"></div><button class="ib" id="cmore">⋯</button></div>
     <div id="msgs"></div>
@@ -196,12 +197,12 @@ async function status(){
  try{const s=await api('/api/status');S.st=s;const me=s.profile,up=s.peers.filter(online);
   $('#bsend').style.display=up.length?'':'none';
   const nb=$('#nbad');nb.style.display=s.unread?'block':'none';nb.textContent=s.unread>9?'9+':s.unread;
-  near(s.peers);net(s);
+  near(s.peers);net(s);homeBanners();
   if(!me.set&&!$('#onb').classList.contains('on'))profileSheet(true);
   $('#sapps').style.display=s.android?'':'none';
  }catch(e){}
 }
-function near(peers){$('#near').innerHTML=peers.length?peers.map(p=>`<div class="pc ${online(p)?'':'off'}" onclick="peerSheet('${esc(pk(p))}')">${av(pav(p),56)}<b>${esc(pname(p))}</b><div class="mut">${p.proto&&p.proto!=2?'⚠ versión vieja':online(p)?'● conectado':'sin señal'}</div></div>`).join(''):'<div class="empty" style="width:100%"><b>🛰️</b>Nadie cerca todavía.<br>Toca <b style="display:inline">CREAR GRUPO</b> o <b style="display:inline">UNIRSE A GRUPO</b>.</div>'}
+function near(peers){$('#near').innerHTML=peers.length?peers.map(p=>`<div class="pc ${online(p)?'':'off'}" onclick="peerSheet('${esc(pk(p))}')">${av(pav(p),56)}<b>${p.friend?'⭐ ':''}${esc(pname(p))}</b><div class="mut">${p.proto&&p.proto!=2?'⚠ versión vieja':online(p)?'● conectado':'sin señal'}</div></div>`).join(''):'<div class="empty" style="width:100%"><b>🛰️</b>Nadie cerca todavía.<br>Toca <b style="display:inline">CREAR GRUPO</b> o <b style="display:inline">UNIRSE A GRUPO</b>.</div>'}
 async function homeData(){
  try{const t=await api('/api/storage');const used=t.total?Math.round((t.total-t.free)*100/t.total):0;
   $('#rgc').setAttribute('stroke-dasharray',(used*97.4/100)+' 100');$('#rgp').textContent=used+'%';$('#rgt').textContent=sz(t.free)+' libres de '+sz(t.total);
@@ -233,29 +234,38 @@ function toJpeg(f){return new Promise((ok,no)=>{const i=new Image();i.onload=()=
 const addr=()=>S.st?((S.st.ips[0]||'tu-ip')+':'+S.st.port):'';
 async function groupSheet(){
  sheet('<div class="empty"><b>📡</b>Creando tu grupo…</div>');
- let r={};try{r=await api('/api/group_start',{})}catch(e){r={ok:false,message:e.message}}
+ let r={};try{r=await api('/api/group_start',{name:S.st.profile.name})}catch(e){r={ok:false,message:e.message}}
  const dev=()=>S.st?S.st.peers.filter(online).map(p=>`<div class="f">${av(pav(p),40)}<div class="nm"><b>${esc(pname(p))}</b></div><span class="dot on"></span></div>`).join('')||'<p class="mut">Esperando a tus amigos…</p>':'';
  const draw=()=>sheet(`<h2>${r.ok?'Tu grupo está activo':'Crea tu grupo'}</h2>
- ${r.ok&&r.ssid?`<p class="mut" style="margin:6px 0 10px">Tus amigos tocan <b>UNIRSE A GRUPO</b> y se conectan a esta red:</p>
+ ${r.ok&&r.ssid&&r.ssid.startsWith('DIRECT-En-')?`<p style="margin:8px 0">✅ Listo. Tus amigos solo tocan <b>UNIRSE A GRUPO</b>: se conectan solos, <b>sin escribir clave ni IP</b>.</p><div class="cred"><span class="mut">Tu grupo</span><b>${esc(r.ssid.replace('DIRECT-En-',''))}</b></div>`
+  :r.ok&&r.ssid?`<p class="mut" style="margin:6px 0 10px">Tu teléfono creó una red con clave propia. Tus amigos se conectan a ella desde Wi-Fi:</p>
    <div class="cred"><span class="mut">Red</span><b>${esc(r.ssid)}</b></div><div class="cred"><span class="mut">Clave</span><b>${esc(r.pass)}</b><button class="btn s sm" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(r.pass)}');toast('Clave copiada')">Copiar</button></div>`
   :r.ok?`<p class="mut" style="margin:6px 0 10px">${esc(r.message||'Tu zona Wi-Fi está lista.')} Tus amigos se conectan a esa red y abren Encima.</p><button class="btn s w" onclick="api('/api/open_settings',{what:'hotspot'})">Ver nombre y clave de mi zona Wi-Fi</button>`
   :`<p style="margin:8px 0">${esc(r.message||'No se pudo crear el grupo.')}</p>
    <div class="step"><i>1</i><div>Enciende la <b>zona Wi-Fi</b> (hotspot) de tu teléfono.<br><button class="btn s sm" style="margin-top:6px" onclick="api('/api/open_settings',{what:'hotspot'})">Abrir ajustes de zona Wi-Fi</button></div></div>
    <div class="step"><i>2</i><div>Tus amigos se conectan a esa red y tocan <b>UNIRSE A GRUPO</b>.</div></div>`}
  <h3 style="margin:14px 0 4px">Conectados ahora</h3><div id="gdev">${dev()}</div>
- <div class="cred"><span class="mut">Mi dirección</span><b>${esc(addr())}</b></div>
  ${r.ok?'<button class="btn r w" style="margin-top:12px" onclick="api(\'/api/group_stop\',{});closeSheet();toast(\'Grupo cerrado\')">Cerrar grupo</button>':''}`);
  draw();clearInterval(groupSheet.t);groupSheet.t=setInterval(()=>{if(!$('#sheetbg').classList.contains('on')||!$('#gdev'))return clearInterval(groupSheet.t);$('#gdev').innerHTML=dev()},2500)}
+let joining=false;
+async function joinGroup(ssid){if(joining)return;joining=true;toast('Conectando a '+ssid.replace('DIRECT-En-','')+'…');
+ try{const r=await api('/api/group_join',{ssid});if(r.ok){toast('¡Conectado! Buscando a tus amigos…');api('/api/discover',{}).catch(()=>0);setTimeout(()=>api('/api/scan',{}).catch(()=>0),2500);setTimeout(()=>api('/api/scan',{}).catch(()=>0),9000)}else toast(r.message||'No se pudo conectar')}catch(e){toast(e.message)}joining=false;status()}
 function joinSheet(){
+ api('/api/discover',{}).catch(()=>0);
+ let groups=null,msg='',scanning=true,first=true;
  const draw=()=>{const up=S.st?S.st.peers.filter(online):[];
-  sheet(`<h2>Unirse a un grupo</h2>
-  <div class="step"><i>1</i><div>Conéctate a la <b>red Wi-Fi de tu amigo</b> (la que le salió al crear el grupo).<br><button class="btn sm" style="margin-top:6px" onclick="api('/api/open_settings',{what:'wifi'})">Abrir Wi-Fi</button></div></div>
-  <div class="step"><i>2</i><div>Vuelve a Encima: los dispositivos aparecen solos.</div></div>
-  <h3 style="margin:14px 0 4px">Dispositivos encontrados</h3>
-  <div id="jdev">${up.length?up.map(p=>`<div class="f" onclick="closeSheet();peerSheet('${esc(pk(p))}')">${av(pav(p),44)}<div class="nm"><b>${esc(pname(p))}</b><span class="mut">${esc(p.status||'conectado')}</span></div><span class="pill Compatible">Conectado</span></div>`).join(''):'<div class="empty"><b>🔎</b>Buscando…</div>'}</div>
-  <p class="mut" style="margin-top:10px">¿No aparece? Escribe su dirección:</p>
-  <div class="row" style="margin-top:6px"><input id="ju" placeholder="192.168.43.1:8080"><button class="btn" onclick="addPeer($('#ju').value)">Conectar</button></div>`)};
- draw();clearInterval(joinSheet.t);let last=-1;joinSheet.t=setInterval(()=>{if(!$('#sheetbg').classList.contains('on')||!$('#jdev'))return clearInterval(joinSheet.t);const n=S.st?S.st.peers.filter(online).length:0;if(n!=last){last=n;const u=document.activeElement;if(!u||u.id!='ju')draw()}},2500)}
+  sheet(`<h2>Unirse a un grupo</h2><p class="mut" style="margin:6px 0 10px">Encima busca los grupos cercanos y te conecta sola. Solo toca el de tu amigo.</p>
+  <h3>Grupos cerca</h3><div id="jgrp">${scanning?'<div class="empty"><b>🔎</b>Buscando grupos cerca…</div>':(groups&&groups.length)?groups.map(g=>`<div class="f" onclick="closeSheet();joinGroup('${esc(g.ssid)}')"><div class="fi">📡</div><div class="nm"><b>${esc(g.name)}</b><span class="mut">Grupo de Encima · toca para unirte</span></div><button class="btn sm">Unirme</button></div>`).join(''):`<div class="empty"><b>🤷</b>${esc(msg||'No veo grupos cerca todavía.')}<br><button class="btn s sm" style="margin-top:8px" onclick="window._rescan()">Buscar otra vez</button></div>`}</div>
+  <h3 style="margin:14px 0 4px">Dispositivos conectados</h3><div id="jdev">${up.length?up.map(p=>`<div class="f" onclick="closeSheet();peerSheet('${esc(pk(p))}')">${av(pav(p),44)}<div class="nm"><b>${esc(pname(p))}</b><span class="mut">${esc(p.status||'conectado')}</span></div><span class="pill Compatible">Conectado</span></div>`).join(''):'<p class="mut">Cuando se conecten, aparecen aquí solos.</p>'}</div>
+  <details style="margin-top:12px"><summary class="mut">¿No aparece? Hazlo a mano</summary>
+   <div class="step"><i>1</i><div>Conéctate al Wi-Fi de tu amigo.<br><button class="btn s sm" style="margin-top:6px" onclick="api('/api/open_settings',{what:'wifi'})">Abrir Wi-Fi</button></div></div>
+   <div class="step"><i>2</i><div>Vuelve a Encima: se encuentran solos. Solo si no, escribe su dirección:</div></div>
+   <div class="row" style="margin-top:6px"><input id="ju" placeholder="192.168.43.1:8080"><button class="btn" onclick="addPeer($('#ju').value)">Conectar</button></div></details>`)};
+ const run=async()=>{scanning=true;draw();let r={};try{r=await api('/api/group_scan',{})}catch(e){r={groups:[],message:e.message}}groups=r.groups||[];msg=r.message||'';scanning=false;
+  if(!$('#sheetbg').classList.contains('on')||!$('#jgrp'))return;draw();
+  if(first&&groups.length==1&&!(S.st&&S.st.peers.some(online))){first=false;closeSheet();joinGroup(groups[0].ssid)}first=false};
+ window._rescan=run;draw();run();
+ clearInterval(joinSheet.t);joinSheet.t=setInterval(()=>{if(!$('#sheetbg').classList.contains('on')||!$('#jdev'))return clearInterval(joinSheet.t);if(document.activeElement&&document.activeElement.id=='ju')return;const n=S.st?S.st.peers.filter(online).length:0;if(n!=joinSheet.n){joinSheet.n=n;if(!scanning)draw()}},2500)}
 $('#bcreate').onclick=groupSheet;$('#bjoin').onclick=joinSheet;
 $('#hhelp').onclick=()=>sheet(`<h2>¿Cómo conectarme?</h2>
  <div class="step"><i>1</i><div>Uno toca <b>CREAR GRUPO</b>. Se enciende una red Wi-Fi sin internet y te muestra su nombre y clave.</div></div>
@@ -263,11 +273,23 @@ $('#hhelp').onclick=()=>sheet(`<h2>¿Cómo conectarme?</h2>
  <div class="step"><i>3</i><div>Se ven entre todos. Ya pueden enviarse archivos, apps y chatear.</div></div>
  <p class="mut">También sirve cualquier Wi-Fi o zona Wi-Fi donde estén todos juntos. Con un chip de Wi-Fi no se puede estar en dos redes a la vez, por eso los mensajes se pasan de un grupo a otro cuando se acercan.</p>`);
 
+const dismissed=()=>{try{return JSON.parse(localStorage.getItem('dis')||'[]')}catch(e){return[]}};
+function homeBanners(){const st=S.st;if(!st)return;const dis=dismissed();
+ const nn=st.peers.filter(p=>online(p)&&!p.friend&&p.id&&!dis.includes(p.id)&&S.contacts[p.id]).slice(0,2);
+ $('#newnear').innerHTML=nn.map(p=>`<div class="card" style="margin-bottom:14px"><div class="row">${av(pav(p),44)}<div class="grow"><b>${esc(pname(p))}</b><div class="mut">Está cerca. ¿Lo agregas a tus amigos para escribirle después?</div></div><button class="btn sm" onclick="friendSet('${esc(p.id)}',true)">⭐ Agregar</button><button class="btn s sm" onclick="dismissNew('${esc(p.id)}')">✕</button></div></div>`).join('');
+ const g=S.groupFound;$('#grpfound').innerHTML=g&&!st.peers.some(online)?`<div class="card" style="margin-bottom:14px"><div class="row"><div class="grow"><b>📡 Grupo cerca: ${esc(g.name)}</b><div class="mut">Únete sin escribir claves.</div></div><button class="btn sm" onclick="joinGroup('${esc(g.ssid)}')">Unirme</button></div></div>`:''}
+window.friendSet=async(id,on)=>{try{await api('/api/friend',{id,on});toast(on?'⭐ Agregado a tus amigos':'Quitado de tus amigos');await status();await loadChats();homeBanners()}catch(e){toast(e.message)}};
+window.dismissNew=id=>{const d=dismissed();d.push(id);try{localStorage.setItem('dis',JSON.stringify(d))}catch(e){}homeBanners()};
+async function autoGroupScan(){if(S.tab!='home'||!S.st||!S.st.android||S.st.peers.some(online)||joining)return;try{const r=await api('/api/group_scan',{quiet:true});S.groupFound=(r.groups||[])[0]||null;homeBanners()}catch(e){}}
+function drawFriends(){const fr=Object.entries(S.contacts).filter(([k,v])=>v.friend).map(([k,v])=>({id:k,...v}));
+ $('#friends').innerHTML=fr.length?`<h3>Amigos</h3><div class="plist" style="margin-top:10px">${fr.map(f=>{const on=S.st&&S.st.peers.some(p=>p.id==f.id&&online(p));return `<div class="pc ${on?'':'off'}" onclick="openChat('${esc(f.id)}')">${av(f,52)}<b>${esc(f.name||f.id)}</b><div class="mut">${on?'● cerca':'lejos'}</div></div>`}).join('')}</div>`
+  :'<h3>Amigos</h3><p class="mut" style="margin-top:6px">Aún no tienes amigos. En Inicio toca un dispositivo y elige <b>⭐ Agregar a amigos</b>: podrás escribirle después, aunque no esté cerca.</p>'}
 function peerSheet(url){const p=S.st.peers.find(x=>pk(x)==url);if(!p)return;
  sheet(`<div style="text-align:center">${av(pav(p),84)}<h2 style="margin-top:8px">${esc(pname(p))}</h2><p class="mut">${esc(p.status||'')}</p><p class="mut">${esc(p.host)}:${p.port}${p.proto&&p.proto!=2?' · versión vieja de Encima':''}</p></div>
  <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px"><button class="btn" onclick="closeSheet();S.sendTo=['${esc(pk(p))}'];sendPick()">🚀 Enviarle archivos</button>
  <button class="btn s" onclick="closeSheet();S.peerSel='${esc(pk(p))}';S.pmode='apps';go('files');$$('#fseg button')[2].click()">📱 Ver sus apps y archivos</button>
- <button class="btn s" onclick="closeSheet();go('chat');openChat('${esc(p.id)}')">💬 Escribirle</button></div>`)}
+ <button class="btn s" onclick="closeSheet();go('chat');openChat('${esc(p.id)}')">💬 Escribirle</button>
+ ${p.id?`<button class="btn ${p.friend?'s':''}" onclick="closeSheet();friendSet('${esc(p.id)}',${!p.friend})">${p.friend?'Quitar de mis amigos':'⭐ Agregar a mis amigos'}</button>`:''}</div>`)}
 
 /* ---- enviar (a uno o a varios) ---- */
 function pickPeers(title,cb){const ps=S.st.peers.filter(online);const sel=new Set(S.sendTo&&S.sendTo.length?S.sendTo:[]);
@@ -348,7 +370,7 @@ window.getApp=async pkg=>{try{await api('/api/fetchapp',{peer:S.peerSel,package:
 window.getF=async(p,n)=>{try{await api('/api/fetch',{peer:p,name:n});toast('Descargando…');trPoll(true);go('home')}catch(e){toast(e.message)}};
 
 /* ---- chat: todos, privado y grupos ---- */
-async function loadChats(){try{const r=await api('/api/chats',{});S.chats=r.chats;S.contacts=r.contacts;drawChats()}catch(e){}}
+async function loadChats(){try{const r=await api('/api/chats',{});S.chats=r.chats;S.contacts=r.contacts;drawChats();drawFriends();homeBanners()}catch(e){}}
 function drawChats(){$('#convs').innerHTML=S.chats.map(c=>{const l=c.last;const p={id:c.key,name:c.title,emoji:c.emoji,color:c.color,photo:c.photo};
  const sub=l?(l.mine?'Tú: ':(c.type!='dm'&&l.from?l.from+': ':''))+l.text:(c.type=='all'?'Mensajes para todos los que estén cerca':c.type=='group'?c.count+' personas · sin mensajes':'Toca para escribir');
  return `<div class="conv" onclick="openChat('${esc(c.key)}')">${av(p,50)}<div class="nm"><b>${esc(c.title)}</b><span>${c.type=='all'?'📢 ':c.type=='dm'?'🔒 ':'👥 🔒 '}${esc(sub)}</span></div>${c.unread?`<span class="badge">${c.unread}</span>`:''}</div>`}).join('')}
@@ -357,7 +379,7 @@ function closeChat(){S.chatKey=null;$('#c-top').hidden=false;$('#c-view').hidden
 $('#cback').onclick=closeChat;
 async function loadChat(force){const key=S.chatKey;if(!key)return;let c;try{c=await api('/api/chat',{key})}catch(e){toast(e.message);return closeChat()}
  if(S.chatKey!=key)return;S.chat=c;const p={id:key,name:c.title,emoji:c.emoji,color:c.color,photo:c.photo};
- $('#chav').innerHTML=av(p,40);$('#chtt').innerHTML=`<b>${esc(c.title)}</b><div class="mut">${c.type=='all'?'📢 Público · lo ve cualquiera cerca':c.type=='group'?'👥 Grupo · '+c.count+' personas · 🔒 cifrado':'🔒 Privado · cifrado de extremo a extremo'}</div>`;
+ $('#chav').innerHTML=av(p,40);$('#chtt').innerHTML=`<b>${esc(c.title)}</b><div class="mut">${c.type=='all'?'📢 Público · lo ve cualquiera cerca':c.type=='group'?'👥 Grupo · '+c.count+' personas · 🔒 cifrado':'🔒 Privado · se entrega cuando se encuentren'}</div>`;
  const sc=$('main'),near=sc.scrollHeight-sc.scrollTop-sc.clientHeight<200||force;
  $('#msgs').innerHTML=c.msgs.length?c.msgs.map(m=>{const who=m.mine?null:(S.contacts[m.from]||{name:m.fname,color:(m.av||'').split('|')[1],emoji:(m.av||'').split('|')[0]});
   const pp=m.mine&&S.st?{...S.st.profile,id:ME()}:{id:m.from,name:who&&who.name,emoji:who&&who.emoji,color:who&&who.color,photo:who&&who.photo};
@@ -369,10 +391,10 @@ $('#send').onclick=async()=>{const t=$('#txt').value.trim();if(!t||!S.chatKey)re
 $('#txt').onkeydown=e=>e.key=='Enter'&&$('#send').click();
 $('#cmore').onclick=()=>{const c=S.chat;if(!c)return;
  if(c.type=='group')sheet(`<h2>${esc(c.title)}</h2><p class="mut">${c.members.length} personas · mensajes cifrados</p><div style="margin:8px 0">${c.members.map(m=>`<div class="f">${av(m,40)}<div class="nm"><b>${esc(m.name)}</b></div></div>`).join('')}</div><button class="btn r w" onclick="leaveGroup()">Salir del grupo</button>`);
- else sheet(`<h2>${esc(c.title)}</h2><p class="mut" style="margin-top:6px">${c.type=='all'?'Este chat es público: lo ve cualquier persona cercana. Para hablar en privado abre una conversación con alguien o crea un grupo.':'Los mensajes privados van cifrados de extremo a extremo: ni quien los retransmite puede leerlos.'}</p>`)};
+ else{const fr=c.type=='dm'&&S.contacts[c.key]&&S.contacts[c.key].friend;sheet(`<h2>${esc(c.title)}</h2><p class="mut" style="margin-top:6px">${c.type=='all'?'Este chat es público: lo ve cualquier persona cercana. Para hablar en privado abre una conversación con alguien o crea un grupo.':'Los mensajes privados van cifrados de extremo a extremo: ni quien los retransmite puede leerlos. Si no está cerca, el mensaje espera hasta 7 días y se entrega cuando se encuentren.'}</p>${c.type=='dm'?`<button class="btn ${fr?'s':''} w" style="margin-top:12px" onclick="closeSheet();friendSet('${esc(c.key)}',${!fr})">${fr?'Quitar de mis amigos':'⭐ Agregar a mis amigos'}</button>`:''}`)}};
 window.leaveGroup=async()=>{await api('/api/group/leave',{gid:S.chatKey.slice(2)});closeSheet();closeChat()};
-$('#newchat').onclick=()=>{const cs=Object.entries(S.contacts).filter(([k,v])=>v.ready).map(([k,v])=>({id:k,...v}));
- sheet(`<h2>Nuevo chat</h2><button class="btn w" style="margin:10px 0" onclick="newGroup()">👥 Crear un grupo</button><h3>O escribirle a…</h3><div style="margin-top:6px">${cs.length?cs.map(c=>`<div class="f" onclick="closeSheet();openChat('${esc(c.id)}')">${av(c,44)}<div class="nm"><b>${esc(c.name||c.id)}</b><span class="mut">${esc(c.status||'')}</span></div><span>›</span></div>`).join(''):'<div class="empty"><b>🛰️</b>Todavía no conozco a nadie.<br>Cuando un amigo se conecte, aparecerá aquí.</div>'}</div>`)};
+$('#newchat').onclick=()=>{const cs=Object.entries(S.contacts).filter(([k,v])=>v.ready).map(([k,v])=>({id:k,...v})).sort((a,b)=>(b.friend?1:0)-(a.friend?1:0));
+ sheet(`<h2>Nuevo chat</h2><button class="btn w" style="margin:10px 0" onclick="newGroup()">👥 Crear un grupo</button><h3>O escribirle a…</h3><div style="margin-top:6px">${cs.length?cs.map(c=>`<div class="f" onclick="closeSheet();openChat('${esc(c.id)}')">${av(c,44)}<div class="nm"><b>${c.friend?'⭐ ':''}${esc(c.name||c.id)}</b><span class="mut">${esc(c.status||'')}</span></div><span>›</span></div>`).join(''):'<div class="empty"><b>🛰️</b>Todavía no conozco a nadie.<br>Cuando un amigo se conecte, aparecerá aquí.</div>'}</div>`)};
 window.newGroup=()=>{const cs=Object.entries(S.contacts).filter(([k,v])=>v.ready).map(([k,v])=>({id:k,...v}));const sel=new Set();
  const draw=()=>{const nm=$('#gn')?$('#gn').value:'';sheet(`<h2>Nuevo grupo</h2><input id="gn" maxlength="30" placeholder="Nombre del grupo (ej. Obra, Familia)" value="${esc(nm)}" style="margin:10px 0"><h3>Elige a los integrantes (hasta 9)</h3>
   <div style="margin-top:6px">${cs.length?cs.map(c=>`<div class="f" onclick="window._gt('${esc(c.id)}')">${av(c,44)}<div class="nm"><b>${esc(c.name||c.id)}</b></div><div class="ck ${sel.has(c.id)?'on':''}">${sel.has(c.id)?'✓':''}</div></div>`).join(''):'<div class="empty"><b>🛰️</b>Aún no conozco a nadie.</div>'}</div>
@@ -452,6 +474,6 @@ async function rules(){try{const r=await api('/api/rules',{});
 window.rTog=async(i,e)=>{await api('/api/rules/toggle',{id:i,enabled:e});rules()};window.rDel=async i=>{await api('/api/rules/del',{id:i});rules()};
 window.rTest=async i=>{const r=await api('/api/rules/test',{id:i});toast(r.ok?'Funcionó: '+r.info:'Falló: '+r.info);rules()};
 
-status();trPoll();loadChats();homeData();setInterval(status,4000);
+status();trPoll();loadChats();homeData();api('/api/discover',{}).catch(()=>0);setInterval(status,4000);setInterval(autoGroupScan,30000);setTimeout(autoGroupScan,4000);
 setInterval(()=>{if(S.tab=='chat')chatTick();if(S.tab=='rules')rules();if(S.tab=='home')homeData()},3500);
 </script></body></html>

@@ -145,12 +145,23 @@ public class Node {
         }
     }
 
+    /** Registrar (o quitar) a un amigo: queda guardado y se le puede escribir aunque no esté cerca. */
+    public void setFriend(String nodeId, boolean on) {
+        synchronized (st) {
+            Map<String, Object> c = st.contacts.get(nodeId);
+            if (c == null) throw new IllegalArgumentException("todavía no conozco a esa persona");
+            c.put("friend", on);
+            st.touch();
+        }
+    }
+
     public Map<String, Object> contactsMap() {
         synchronized (st) {
             Map<String, Object> m = new LinkedHashMap<>();
             for (Map.Entry<String, Map<String, Object>> e : st.contacts.entrySet()) {
                 Map<String, Object> c = new LinkedHashMap<>(e.getValue());
                 c.put("ready", !Json.s(e.getValue(), "pub").isEmpty());
+                c.put("friend", Json.b(e.getValue(), "friend", false));
                 c.remove("pub");
                 m.put(e.getKey(), c);
             }

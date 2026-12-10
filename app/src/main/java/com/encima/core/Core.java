@@ -6,7 +6,7 @@ import java.security.GeneralSecurityException;
 
 /** Todo el motor de Encima junto. En Android lo crea NodeService; en el JDK, las pruebas. */
 public final class Core {
-    public static final String VERSION = "1.1.0";
+    public static final String VERSION = "1.2.0";
     public static final int PROTO = 2;
     public final Node node;
     public final Files files;

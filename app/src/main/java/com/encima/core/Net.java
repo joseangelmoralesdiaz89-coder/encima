@@ -18,6 +18,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -47,6 +49,23 @@ public final class Net {
     private volatile boolean stop = false;
     public volatile long intervalMs = 5000;
     public volatile boolean discover = true;     // baliza UDP automática (las pruebas la apagan para fijar la topología)
+    private final Object kickLock = new Object();
+    private boolean kicked = false;
+    private volatile int burst = 0;
+    private final Map<String, Long> lastReply = new HashMap<>();
+
+    /** Despierta la sincronización ya (cuando aparece un vecino nuevo no hay que esperar). */
+    public void kick() {
+        synchronized (kickLock) {
+            kicked = true;
+            kickLock.notifyAll();
+        }
+    }
+
+    /** Manda balizas rápidas durante unos segundos (al abrir "Unirse a grupo", al cambiar de red...). */
+    public void burst() {
+        burst = 12;
+    }
 
     public Net(Node node, Files files, Rules rules) {
         this.node = node;
@@ -74,6 +93,7 @@ public final class Net {
         if (discover) {
             thread("encima-beacon", this::beacon);
             thread("encima-listen", this::listen);
+            thread("encima-scan", this::scanLoop);
         }
         return port;
     }
@@ -191,21 +211,30 @@ public final class Net {
 
     // ================= vecinos =================
     public void addPeer(String host, int p, String id) {
-        if (id != null && id.equals(node.id.id)) return;
+        addPeer(host, p, id, "");
+    }
+
+    /** @return true si es un vecino nuevo (o cambió de dirección). */
+    public boolean addPeer(String host, int p, String id, String name) {
+        if (id != null && id.equals(node.id.id)) return false;
         synchronized (node.st) {
             for (Map<String, Object> x : node.st.peers) {
                 boolean sameId = id != null && !id.isEmpty() && id.equals(Json.s(x, "id"));
                 boolean sameAddr = host.equals(Json.s(x, "host")) && p == Json.n(x, "port", 0);
                 if (sameId || sameAddr) {
+                    boolean moved = !host.equals(Json.s(x, "host")) || p != Json.n(x, "port", 0);
                     x.put("host", host);
                     x.put("port", (long) p);
                     if (id != null && !id.isEmpty()) x.put("id", id);
+                    if (name != null && !name.isEmpty() && Json.s(x, "name").isEmpty()) x.put("name", name);
+                    if (moved) x.put("fails", 0L);                 // cambió de IP: darle otra oportunidad ya
                     node.st.touch();
-                    return;
+                    return moved;
                 }
             }
-            node.st.peers.add(Json.of("id", id == null ? "" : id, "host", host, "port", (long) p, "name", "", "last_ok", 0L, "fails", 0L, "rev", ""));
+            node.st.peers.add(Json.of("id", id == null ? "" : id, "host", host, "port", (long) p, "name", name == null ? "" : name, "last_ok", 0L, "fails", 0L, "rev", ""));
             node.st.touch();
+            return true;
         }
     }
 
@@ -252,6 +281,7 @@ public final class Net {
                 Map<String, Object> v = new LinkedHashMap<>(x);
                 Map<String, Object> c = Json.map(contacts.get(Json.s(x, "id")));
                 for (String k : new String[]{"emoji", "color", "status", "photo"}) v.put(k, Json.s(c, k));
+                v.put("friend", Json.b(c, "friend", false));
                 if (Json.s(c, "name").length() > 0) v.put("name", Json.s(c, "name"));
                 v.put("online", Json.n(x, "last_ok", 0) > 0 && Json.n(x, "fails", 0) < 3);
                 out.add(v);
@@ -277,7 +307,11 @@ public final class Net {
     // ================= cliente =================
     /** Abre un canal cifrado con un vecino (y le dice nuestro puerto). */
     public Chan open(Map<String, Object> peer) throws IOException {
-        Chan c = Chan.connect(Json.s(peer, "host"), (int) Json.n(peer, "port", 8080), node.id, Json.s(peer, "id"), 4000);
+        return open(peer, 4000);
+    }
+
+    public Chan open(Map<String, Object> peer, int timeoutMs) throws IOException {
+        Chan c = Chan.connect(Json.s(peer, "host"), (int) Json.n(peer, "port", 8080), node.id, Json.s(peer, "id"), timeoutMs);
         try {
             Map<String, Object> h = c.rpc(Json.of("op", "hello", "port", port));
             if (c.peerId.equals(node.id.id)) throw new IOException("soy yo mismo");
@@ -408,7 +442,10 @@ public final class Net {
         long n = 0, lastAnnounce = 0;
         while (!stop) {
             try {
-                Thread.sleep(intervalMs);
+                synchronized (kickLock) {
+                    if (!kicked) kickLock.wait(intervalMs);
+                    kicked = false;
+                }
                 boolean any;
                 synchronized (node.st) { any = !node.st.peers.isEmpty(); }
                 if (any) syncOnce(false);
@@ -427,19 +464,40 @@ public final class Net {
         }
     }
 
-    // ================= descubrimiento =================
-    private void beacon() {
-        try (DatagramSocket s = new DatagramSocket()) {
+    // ================= descubrimiento automático =================
+    private static String cleanName(String n) {
+        String x = n == null ? "" : n.replace("|", " ").trim();
+        return x.length() > 24 ? x.substring(0, 24) : x;
+    }
+
+    private byte[] beaconBytes() {
+        return ("ENC1|" + node.id.id + "|" + port + "|" + cleanName(String.valueOf(node.profile(false).get("name")))).getBytes(StandardCharsets.UTF_8);
+    }
+
+    private void sendBeacon() {
+        byte[] m = beaconBytes();
+        try (DatagramSocket s = new DatagramSocket()) {            // socket nuevo cada vez: sigue a la red activa
             s.setBroadcast(true);
-            while (!stop) {
-                byte[] m = ("ENC1|" + node.id.id + "|" + port).getBytes(StandardCharsets.UTF_8);
-                for (InetAddress a : broadcastAddrs()) {
-                    try { s.send(new DatagramPacket(m, m.length, a, BEACON_PORT)); } catch (IOException ignore) { /* sin ruta */ }
-                }
-                Thread.sleep(10000);
+            for (InetAddress a : broadcastAddrs()) {
+                try { s.send(new DatagramPacket(m, m.length, a, BEACON_PORT)); } catch (IOException ignore) { /* sin ruta */ }
             }
-        } catch (IOException | InterruptedException e) {
-            /* sin baliza */
+        } catch (IOException e) {
+            /* sin red por ahora */
+        }
+    }
+
+    private void beacon() {
+        long start = System.currentTimeMillis();
+        while (!stop) {
+            try {
+                sendBeacon();
+                long age = System.currentTimeMillis() - start;
+                Thread.sleep(burst-- > 0 ? 1000 : age < 60000 ? 2000 : 8000);     // al principio, rápido; luego tranquilo
+            } catch (InterruptedException e) {
+                return;
+            } catch (RuntimeException e) {
+                /* nunca muere */
+            }
         }
     }
 
@@ -464,14 +522,25 @@ public final class Net {
             s.setReuseAddress(true);
             s.bind(new java.net.InetSocketAddress(BEACON_PORT));
             s.setSoTimeout(2000);
-            byte[] buf = new byte[128];
+            byte[] buf = new byte[160];
             while (!stop) {
                 try {
                     DatagramPacket p = new DatagramPacket(buf, buf.length);
                     s.receive(p);
-                    String[] a = new String(p.getData(), 0, p.getLength(), StandardCharsets.UTF_8).split("\\|");
-                    if (a.length == 3 && a[0].equals("ENC1") && !a[1].equals(node.id.id) && Node.ID_RE.matcher(a[1]).matches())
-                        addPeer(p.getAddress().getHostAddress(), Integer.parseInt(a[2]), a[1]);
+                    String[] a = new String(p.getData(), 0, p.getLength(), StandardCharsets.UTF_8).split("\\|", 4);
+                    if (a.length < 3 || !a[0].equals("ENC1") || a[1].equals(node.id.id) || !Node.ID_RE.matcher(a[1]).matches()) continue;
+                    String ip = p.getAddress().getHostAddress();
+                    boolean fresh = addPeer(ip, Integer.parseInt(a[2]), a[1], a.length > 3 ? cleanName(a[3]) : "");
+                    if (fresh) kick();
+                    long now = System.currentTimeMillis();
+                    Long last = lastReply.get(ip);
+                    if (fresh || last == null || now - last > 6000) {            // contesto directo: así nos vemos aunque el broadcast solo vaya en un sentido
+                        lastReply.put(ip, now);
+                        byte[] m = beaconBytes();
+                        try (DatagramSocket r = new DatagramSocket()) {
+                            r.send(new DatagramPacket(m, m.length, p.getAddress(), BEACON_PORT));
+                        } catch (IOException ignore) { /* nada */ }
+                    }
                 } catch (java.net.SocketTimeoutException e) {
                     /* seguir */
                 } catch (NumberFormatException e) {
@@ -479,8 +548,103 @@ public final class Net {
                 }
             }
         } catch (IOException e) {
-            /* puerto de balizas ocupado: se sigue sin descubrimiento automático */
+            /* puerto de balizas ocupado: queda el barrido de red */
         }
+    }
+
+    // ---- barrido de la red local (si el broadcast no pasa, igual nos encontramos) ----
+    private int onlineCount() {
+        int n = 0;
+        for (Map<String, Object> p : peersView()) if (Json.b(p, "online", false)) n++;
+        return n;
+    }
+
+    private void scanLoop() {
+        while (!stop) {
+            try {
+                Thread.sleep(15000);
+                if (node.host.uiVisible() && onlineCount() == 0) scanLocal();
+            } catch (InterruptedException e) {
+                return;
+            } catch (RuntimeException e) {
+                /* nunca muere */
+            }
+        }
+    }
+
+    private static boolean mobileIface(String n) {
+        String x = n.toLowerCase();
+        return x.startsWith("rmnet") || x.startsWith("ccmni") || x.startsWith("pdp") || x.startsWith("ppp") || x.startsWith("tun")
+                || x.startsWith("dummy") || x.startsWith("v4-rmnet") || x.startsWith("clat") || x.startsWith("lo");
+    }
+
+    /** Todas las direcciones del /24 de cada red privada (Wi-Fi / zona Wi-Fi / Wi-Fi Direct). Nunca datos móviles. */
+    static List<String> localHosts() {
+        List<String> out = new ArrayList<>();
+        try {
+            Enumeration<NetworkInterface> en = NetworkInterface.getNetworkInterfaces();
+            while (en != null && en.hasMoreElements()) {
+                NetworkInterface ni = en.nextElement();
+                if (!ni.isUp() || ni.isLoopback() || mobileIface(ni.getName())) continue;
+                for (InterfaceAddress ia : ni.getInterfaceAddresses()) {
+                    InetAddress a = ia.getAddress();
+                    if (!(a instanceof java.net.Inet4Address) || !a.isSiteLocalAddress()) continue;
+                    byte[] b = a.getAddress();
+                    for (int i = 1; i < 255; i++) {
+                        if (i == (b[3] & 0xff)) continue;
+                        String h = (b[0] & 0xff) + "." + (b[1] & 0xff) + "." + (b[2] & 0xff) + "." + i;
+                        if (!out.contains(h)) out.add(h);
+                    }
+                }
+            }
+        } catch (IOException e) {
+            /* nada */
+        }
+        return out;
+    }
+
+    public int scanLocal() {
+        return scanHosts(localHosts(), new int[]{8080, 8081, 8082, 8083});
+    }
+
+    /** Prueba a conectar (con el apretón de manos cifrado) a cada dirección. Devuelve cuántos vecinos nuevos encontró. */
+    public int scanHosts(List<String> hosts, final int[] ports) {
+        if (hosts.isEmpty()) return 0;
+        ExecutorService ex = Executors.newFixedThreadPool(32, r -> {
+            Thread t = new Thread(r, "encima-probe");
+            t.setDaemon(true);
+            return t;
+        });
+        List<Future<Boolean>> fs = new ArrayList<>();
+        for (final String h : hosts) {
+            fs.add(ex.submit(() -> probeHost(h, ports)));
+        }
+        int found = 0;
+        for (Future<Boolean> f : fs) {
+            try {
+                if (f.get(20, TimeUnit.SECONDS)) found++;
+            } catch (Exception e) {
+                /* ese no respondió */
+            }
+        }
+        ex.shutdownNow();
+        if (found > 0) kick();
+        return found;
+    }
+
+    private boolean probeHost(String host, int[] ports) {
+        for (int port : ports) {
+            try (Chan c = open(new LinkedHashMap<String, Object>(Json.of("host", host, "port", (long) port, "id", "")), 350)) {
+                return true;
+            } catch (java.net.SocketTimeoutException e) {
+                return false;                       // ahí no hay nadie
+            } catch (java.net.ConnectException e) {
+                /* ese puerto está cerrado pero la máquina existe: probar el siguiente */
+            } catch (IOException | RuntimeException e) {
+                /* respondió pero no es Encima (o soy yo) */
+            }
+        }
+        return false;
     }
 
     public static List<String> localIps() {

@@ -20,6 +20,7 @@ public class T5 {
         String gk = Json.obj(A.api.handle("/api/group/create", Json.str(Json.of("name", "Obra", "members", Arrays.asList(B.node.id.id, C.node.id.id))))).get("key").toString();
         A.api.handle("/api/send", Json.str(Json.of("to", B.node.id.id, "text", "hola Beto")));
         A.api.handle("/api/send", Json.str(Json.of("to", "*", "text", "a todos")));
+        A.api.handle("/api/friend", Json.str(Json.of("id", B.node.id.id, "on", true)));
         T2.rounds(5, A, B, C);
         B.api.handle("/api/send", Json.str(Json.of("to", gk, "text", "¿quién trae el cemento?")));
         T2.rounds(5, A, B, C);
@@ -29,10 +30,10 @@ public class T5 {
         T2.wait(() -> { for (Map<String, Object> t : A.files.trList()) if (tid.equals(t.get("id"))) return !"run".equals(t.get("state")); return false; });
         A.rules.save(Json.of("name", "auto", "trigger", Json.of("type", "msg", "contains", "hola"), "actions", Arrays.asList(Json.of("type", "send", "to", "{from}", "text", "chao"))));
         Map<String, Object> out = new LinkedHashMap<>();
-        String[] paths = {"/api/status", "/api/chats", "/api/files", "/api/storage", "/api/peerapps", "/api/apps", "/api/transfers", "/api/history", "/api/rules", "/api/peerfiles", "/api/group_start"};
+        String[] paths = {"/api/status", "/api/chats", "/api/files", "/api/storage", "/api/peerapps", "/api/apps", "/api/transfers", "/api/history", "/api/rules", "/api/peerfiles", "/api/group_start", "/api/group_scan"};
         for (String p : paths) {
             String body = p.equals("/api/peerapps") || p.equals("/api/peerfiles") ? Json.str(Json.of("peer", B.node.id.id)) : "{}";
-            out.put(p, p.equals("/api/group_start") ? Json.of("ok", true, "ssid", "AndroidShare_1234", "pass", "abcd1234", "message", "") : Json.obj(A.api.handle(p, body)));
+            out.put(p, p.equals("/api/group_start") ? Json.of("ok", true, "ssid", "DIRECT-En-Ana", "pass", "x", "message", "") : p.equals("/api/group_scan") ? Json.of("groups", Arrays.asList(Json.of("ssid", "DIRECT-En-Beto", "name", "Beto")), "message", "") : Json.obj(A.api.handle(p, body)));
         }
         out.put("/api/peericons", Json.obj(A.api.handle("/api/peericons", Json.str(Json.of("peer", B.node.id.id, "packages", Arrays.asList("com.demo"))))));
         out.put("/api/appicons", Json.obj(A.api.handle("/api/appicons", Json.str(Json.of("packages", Arrays.asList("com.mia"))))));

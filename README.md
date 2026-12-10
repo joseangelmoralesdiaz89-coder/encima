@@ -4,7 +4,9 @@ App Android **nativa** (Java, sin librerías, sin Python, sin anuncios, sin inte
 entre teléfonos cercanos, estilo Zapya pero cifrada y con relevo en cadena. Cada instalación es una persona con perfil.
 
 ## Qué trae
-- **Crear grupo / Unirse a grupo** (como Zapya): crea una zona Wi-Fi local sin internet y muestra su red y clave; los demás se unen y se ven solos.
+- **Todo automático, sin IP ni claves**: los teléfonos se encuentran solos (balizas rápidas con respuesta + barrido de la red local) y se conectan.
+- **Crear grupo / Unirse a grupo** (como Zapya): CREAR hace un grupo Wi-Fi con nombre propio de Encima; UNIRSE lo busca y te conecta con un toque, sin escribir clave. Si el teléfono no lo permite, cae a una zona Wi-Fi normal.
+- **Amigos**: registra a alguien con ⭐ y escríbele después aunque no esté cerca; el mensaje espera hasta 7 días y se entrega cuando se encuentren.
 - **Perfil**: nombre, estado, avatar/foto. ID = hash de tu clave pública (no se puede suplantar).
 - **Enviar / Recibir** archivos y APKs con progreso y reanudación; compartir apps instaladas (incluida Encima misma).
 - **Inspector de APKs**: Compatible / Actualizar / No compatible (versión, ABI, firma, splits). Instala .apk y bundles .apks.
