@@ -6,7 +6,8 @@ import java.security.GeneralSecurityException;
 
 /** Todo el motor de Encima junto. En Android lo crea NodeService; en el JDK, las pruebas. */
 public final class Core {
-    public static final String VERSION = "1.0.0";
+    public static final String VERSION = "1.1.0";
+    public static final int PROTO = 2;
     public final Node node;
     public final Files files;
     public final Rules rules;
@@ -19,6 +20,11 @@ public final class Core {
         rules = new Rules(node);
         net = new Net(node, files, rules);
         net.peerListeners.add((id, st) -> rules.fire("peer", Json.of("peer", id, "state", st)));
+        node.listeners.add(m -> {                       // avisos cuando Encima no está a la vista
+            if (host.uiVisible()) return;
+            String who = Json.s(m, "gname").isEmpty() ? Json.s(m, "fname") : Json.s(m, "gname") + " · " + Json.s(m, "fname");
+            host.notify(who.isEmpty() ? "Encima" : who, Json.s(m, "text"));
+        });
         api = new Api(this);
     }
 

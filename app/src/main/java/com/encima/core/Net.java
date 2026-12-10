@@ -121,7 +121,7 @@ public final class Net {
             case "hello": {
                 long p = Json.n(q, "port", 0);
                 if (p > 0 && p < 65536) addPeer(c.remoteHost(), (int) p, c.peerId);
-                c.sendJson(Json.of("id", node.id.id, "name", node.profile(false).get("name"), "rev", node.rev(), "accept", node.accept));
+                c.sendJson(Json.of("id", node.id.id, "name", node.profile(false).get("name"), "rev", node.rev(), "accept", node.accept, "v", Core.PROTO));
                 return true;
             }
             case "ids":
@@ -143,17 +143,21 @@ public final class Net {
             case "files":
                 c.sendJson(Json.of("files", files.list(false)));
                 return true;
-            case "apps":
-                c.sendJson(Json.of("apps", node.host.isAndroid() ? node.host.apps() : new ArrayList<Object>()));
-                return true;
-            case "export_app": {
-                String pkg = Json.s(q, "package");
-                String exported = Api.exportAppFile(node.host, files.shared, pkg);
-                c.sendJson(Json.of("file", exported));
-                return true;
-            }
             case "get":
                 files.serveGet(c, q);
+                return true;
+            case "apps":
+                c.sendJson(Json.of("apps", node.host.isAndroid() ? node.host.appsDetailed() : new ArrayList<Object>()));
+                return true;
+            case "icons": {
+                Map<String, Object> out = new LinkedHashMap<>();
+                List<Object> pk = Json.list(q, "packages");
+                for (int i = 0; i < pk.size() && i < 20; i++) out.put(String.valueOf(pk.get(i)), node.host.icon(String.valueOf(pk.get(i))));
+                c.sendJson(Json.of("icons", out));
+                return true;
+            }
+            case "getapp":
+                files.serveApp(c, q);
                 return true;
             case "put":
                 files.recvPut(c, q);
@@ -280,6 +284,11 @@ public final class Net {
             addPeer(Json.s(peer, "host"), (int) Json.n(peer, "port", 8080), c.peerId);
             peer.put("id", c.peerId);
             peer.put("name", Json.s(h, "name"));
+            long pv = Json.n(h, "v", 1);
+            peer.put("proto", pv);
+            synchronized (node.st) {
+                for (Map<String, Object> x : node.st.peers) if (c.peerId.equals(Json.s(x, "id"))) x.put("proto", pv);
+            }
             return c;
         } catch (IOException | RuntimeException e) {
             c.close();
@@ -319,6 +328,7 @@ public final class Net {
     private Map<String, Object> syncPeer(Map<String, Object> peer) throws IOException {
         try (Chan c = open(peer)) {
             String pid = c.peerId;
+            if (Json.n(peer, "proto", 1) != Core.PROTO) return Json.of("old", true);     // versión distinta: no mezclamos mensajes
             Map<String, Object> info = c.rpc(Json.of("op", "ids"));
             String rev = Json.s(info, "rev");
             if (!rev.isEmpty() && !rev.equals(Json.s(peer, "rev"))) {                 // perfil nuevo o cambiado
@@ -426,7 +436,7 @@ public final class Net {
                 for (InetAddress a : broadcastAddrs()) {
                     try { s.send(new DatagramPacket(m, m.length, a, BEACON_PORT)); } catch (IOException ignore) { /* sin ruta */ }
                 }
-                Thread.sleep(2000);
+                Thread.sleep(10000);
             }
         } catch (IOException | InterruptedException e) {
             /* sin baliza */
@@ -490,17 +500,5 @@ public final class Net {
         }
         Collections.sort(out);
         return out;
-    }
-
-    public List<Object> peerApps(String idOrAddr) throws IOException {
-        Map<String, Object> r = rpcPeer(idOrAddr, Json.of("op", "apps"));
-        return Json.list(r, "apps");
-    }
-
-    public String peerExportApp(String idOrAddr, String pkg) throws IOException {
-        Map<String, Object> r = rpcPeer(idOrAddr, Json.of("op", "export_app", "package", pkg));
-        String name = Json.s(r, "file");
-        if (name.isEmpty()) throw new IOException("no se pudo exportar la app remota");
-        return name;
     }
 }

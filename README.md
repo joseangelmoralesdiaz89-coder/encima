@@ -4,10 +4,13 @@ App Android **nativa** (Java, sin librerías, sin Python, sin anuncios, sin inte
 entre teléfonos cercanos, estilo Zapya pero cifrada y con relevo en cadena. Cada instalación es una persona con perfil.
 
 ## Qué trae
+- **Crear grupo / Unirse a grupo** (como Zapya): crea una zona Wi-Fi local sin internet y muestra su red y clave; los demás se unen y se ven solos.
 - **Perfil**: nombre, estado, avatar/foto. ID = hash de tu clave pública (no se puede suplantar).
 - **Enviar / Recibir** archivos y APKs con progreso y reanudación; compartir apps instaladas (incluida Encima misma).
 - **Inspector de APKs**: Compatible / Actualizar / No compatible (versión, ABI, firma, splits). Instala .apk y bundles .apks.
-- **Chat** con relevo (pasamanos): llega aunque no veas al destinatario. Directos cifrados de extremo a extremo.
+- **Apps del amigo** con icono y etiqueta Compatible / Actualizar / No compatible para tu teléfono antes de descargar.
+- **Chat**: general (público), privado y grupos (hasta 10), con relevo; privados y grupos cifrados de extremo a extremo; avisos cuando no tienes Encima abierta.
+- **Bandeja de entrada**: espacio, categorías (App, Galería, Video, Música, Archivos), historial, abrir/guardar/instalar.
 - **Voz** de grupo (WebRTC, cifrada) por red local. **Jugadas**: automatizaciones offline tipo Zapier.
 - **Cifrado**: todo el tráfico entre teléfonos va por canal ECDH efímero firmado + AES-256-GCM.
 

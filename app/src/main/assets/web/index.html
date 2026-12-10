@@ -5,334 +5,130 @@
 <meta name="theme-color" content="#0b0d12">
 <title>Encima</title>
 <style>
-:root{--bg:#0b0d12;--c1:#ffd23f;--c2:#ff4d6d;--c3:#7c5cff;--c4:#29d3c2;--tx:#f4f5f9;--mut:#8d93a6;--card:rgba(255,255,255,.045);--line:rgba(255,255,255,.08);--ok:#3ddc84;--warn:#ffb020;--bad:#ff5c6c;--g:linear-gradient(135deg,#ffd23f,#ff4d6d)}
+:root{--bg:#0b0d12;--c1:#ffd23f;--c2:#ff4d6d;--c3:#7c5cff;--c4:#29d3c2;--tx:#f4f5f9;--mut:#8d93a6;--card:rgba(255,255,255,.045);--line:rgba(255,255,255,.08);--ok:#3ddc84;--warn:#ffb020;--bad:#ff5c6c;--g:linear-gradient(135deg,#ffd23f,#ff4d6d);--blue:#4a5cff;--cyan:#18b8ff}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:var(--bg)}
 body{color:var(--tx);font:15px/1.4 system-ui,-apple-system,Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden;
  background:radial-gradient(900px 420px at 50% -80px,rgba(124,92,255,.35),transparent 70%),radial-gradient(500px 300px at 100% 30%,rgba(255,77,109,.12),transparent 70%),var(--bg);padding-top:env(safe-area-inset-top)}
-header{display:flex;align-items:center;gap:10px;padding:12px 16px 6px}
-.logo{font-size:23px;font-weight:800;letter-spacing:-.5px}.logo b{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+header{display:flex;align-items:center;gap:8px;padding:12px 16px 6px}
+.logo{font-size:23px;font-weight:800;letter-spacing:-.5px;flex:1}.logo b{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
 .logo small{display:block;font-size:10px;font-weight:500;color:var(--mut);letter-spacing:.4px;font-style:italic;margin-top:-3px}
-#chip{margin-left:auto;font-size:12px;padding:6px 11px;border-radius:99px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
-#chip i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);margin-right:6px}#chip.on i{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.ib{width:40px;height:40px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--tx);font-size:18px;display:flex;align-items:center;justify-content:center;position:relative}
 main{flex:1;overflow-y:auto;padding:8px 16px 110px;scroll-behavior:smooth}
 .tab{display:none;flex-direction:column;gap:14px}.tab.on{display:flex;animation:in .25s ease}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-nav{position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;background:rgba(22,24,33,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:26px;padding:6px;box-shadow:0 10px 30px #0009}
+nav{position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;background:rgba(22,24,33,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:26px;padding:6px;box-shadow:0 10px 30px #0009;z-index:10}
 nav button{flex:1;background:none;border:0;color:var(--mut);padding:8px 0 6px;font-size:10.5px;border-radius:20px;transition:.2s;position:relative}
 nav button span{display:block;font-size:21px;line-height:1.1;transition:.2s}
 nav button.on{color:var(--tx);background:rgba(255,255,255,.08)}nav button.on span{transform:translateY(-1px) scale(1.12)}
-nav button em{position:absolute;top:2px;right:22%;background:var(--c2);color:#fff;font-size:9px;font-style:normal;font-weight:700;border-radius:9px;padding:1px 5px;display:none}
+nav button em{position:absolute;top:1px;right:20%;background:var(--c2);color:#fff;font-size:9px;font-style:normal;font-weight:700;border-radius:9px;padding:1px 5px;display:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px}
 h2{font-size:21px;font-weight:800;letter-spacing:-.4px}h3{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:1.2px;font-weight:700}
 .mut{color:var(--mut);font-size:12.5px}.row{display:flex;gap:10px;align-items:center}.row>*{min-width:0}.grow{flex:1}
 input,select{width:100%;background:rgba(255,255,255,.05);color:var(--tx);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;outline:0}
 input:focus{border-color:var(--c3)}
 .btn{background:var(--g);color:#1a1205;border:0;border-radius:14px;padding:12px 16px;font-weight:800;font-size:14px;white-space:nowrap;transition:transform .12s}
-.btn:active{transform:scale(.95)}.btn.s{background:rgba(255,255,255,.09);color:var(--tx);font-weight:700}.btn.r{background:var(--bad);color:#fff}.btn.sm{padding:8px 12px;font-size:12.5px;border-radius:11px}
-.btn:disabled{opacity:.5}
+.btn:active{transform:scale(.95)}.btn.s{background:rgba(255,255,255,.09);color:var(--tx);font-weight:700}.btn.r{background:var(--bad);color:#fff}.btn.sm{padding:8px 12px;font-size:12.5px;border-radius:11px}.btn.w{width:100%}
+.btn:disabled{opacity:.45}
 .seg{display:flex;background:rgba(255,255,255,.05);border-radius:14px;padding:4px;gap:4px}
 .seg button{flex:1;background:none;border:0;color:var(--mut);padding:9px;border-radius:11px;font-weight:700;font-size:13px}.seg button.on{background:rgba(255,255,255,.12);color:var(--tx)}
 .av{border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 2px 10px #0006}
-.empty{text-align:center;color:var(--mut);padding:26px 10px}.empty b{display:block;font-size:34px;margin-bottom:6px}
-/* radar */
-#hero{position:relative;height:300px;display:flex;align-items:center;justify-content:center;margin:0 -16px;overflow:hidden}
-.ring{position:absolute;border-radius:50%;border:1.5px solid rgba(255,210,63,.35);animation:pulse 3.6s infinite ease-out;opacity:0}
-.ring:nth-child(2){animation-delay:1.2s}.ring:nth-child(3){animation-delay:2.4s}
-@keyframes pulse{0%{width:70px;height:70px;opacity:.8}100%{width:330px;height:330px;opacity:0}}
-#me{position:relative;z-index:2;text-align:center}#me .av{border:3px solid rgba(255,255,255,.9);box-shadow:0 0 30px rgba(255,210,63,.45)}
-.pn{position:absolute;z-index:3;text-align:center;font-size:11px;width:76px;margin-left:-38px;margin-top:-30px;animation:float 4s infinite ease-in-out}
-.pn .av{margin:0 auto 3px;border:2px solid var(--ok)}.pn.off .av{border-color:#555;filter:grayscale(.8);opacity:.7}
-@keyframes float{50%{transform:translateY(-5px)}}
-.big{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.big button{border:0;border-radius:22px;padding:18px 12px;color:#fff;font-weight:800;font-size:16px;display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .12s}
-.big button:active{transform:scale(.96)}.big span{font-size:30px}
-.big .snd{background:linear-gradient(135deg,#ff8a3d,#ff4d6d)}.big .rcv{background:linear-gradient(135deg,#7c5cff,#29d3c2)}
-.plist{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 6px}.pc{flex:none;width:92px;text-align:center;font-size:12px}.pc .av{margin:0 auto 6px}
+.empty{text-align:center;color:var(--mut);padding:22px 10px}.empty b{display:block;font-size:34px;margin-bottom:6px}
+/* botones grandes estilo Zapya */
+.duo{display:flex;justify-content:space-around;padding:6px 0 2px}
+.bigb{background:none;border:0;color:var(--tx);text-align:center;width:46%}
+.bigc{position:relative;width:132px;height:132px;margin:0 auto 10px;transition:transform .15s}.bigb:active .bigc{transform:scale(.94)}
+.bigc i{position:absolute;inset:0;border-radius:50%;border:4px dotted var(--rg);animation:spin 26s linear infinite}
+.bigc b{position:absolute;inset:12px;border-radius:50%;background:var(--fl);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px var(--sh)}
+.bigc svg{width:56px;height:56px;fill:#fff}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bigb strong{font-size:15px;letter-spacing:.5px;text-transform:uppercase}
+.bigb.a{--rg:#6e7cff;--fl:linear-gradient(135deg,#4a5cff,#6a4cff);--sh:#4a5cff66}.bigb.b{--rg:#58cfff;--fl:linear-gradient(135deg,#18b8ff,#17d5d0);--sh:#18b8ff66}
+.plist{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 6px}.pc{flex:none;width:84px;text-align:center;font-size:12px}.pc .av{margin:0 auto 6px;border:2px solid var(--ok)}.pc.off .av{border-color:#555;filter:grayscale(.8);opacity:.7}
+.pc b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.send{border:0;border-radius:20px;padding:16px;color:#fff;font-weight:800;font-size:16px;background:linear-gradient(135deg,#ff8a3d,#ff4d6d);box-shadow:0 8px 24px #ff4d6d44;display:flex;align-items:center;justify-content:center;gap:10px}
+.send:active{transform:scale(.97)}
+.ring{position:relative;width:104px;height:104px;flex:none}.ring svg{width:104px;height:104px;transform:rotate(-90deg)}.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:800}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 6px;margin-top:12px}.cat{text-align:center;background:none;border:0;color:var(--tx);font-size:12px}
+.cat i{display:flex;width:54px;height:54px;border-radius:50%;margin:0 auto 5px;align-items:center;justify-content:center;font-size:25px;font-style:normal;box-shadow:0 4px 14px #0006}
+.cat small{display:block;color:var(--mut);font-size:11px}
 .f{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.f:last-child{border:0}
-.fi{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.fi{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none;overflow:hidden}.fi img{width:44px;height:44px;object-fit:cover}
 .f .nm{flex:1;min-width:0}.f .nm b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pill{font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:99px;color:#111;display:inline-block}
-.Compatible{background:var(--ok)}.Actualizar{background:var(--warn)}.No{background:var(--bad)}
+.pill{font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:99px;color:#111;display:inline-block;white-space:nowrap}
+.Compatible{background:var(--ok)}.Actualizar{background:var(--warn)}.No{background:var(--bad)}.Ya{background:#8d93a6}
 .why{font-size:12px;color:var(--mut);padding:0 0 10px 56px}
 .bar{height:7px;background:rgba(255,255,255,.1);border-radius:9px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--g);border-radius:9px;transition:width .3s}
-.tile{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.ap{text-align:center;font-size:11.5px;padding:10px 4px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
-.ap .av{margin:0 auto 6px;border-radius:16px}.ap b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px}.chip{flex:none;display:flex;align-items:center;gap:7px;padding:5px 12px 5px 5px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:600}
-.chip.on{border-color:var(--c1);background:rgba(255,210,63,.13)}
+.chip.t{padding:7px 14px}.chip.on{border-color:var(--c1);background:rgba(255,210,63,.13)}
+/* chat */
+.conv{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.conv:last-child{border:0}
+.conv .nm{flex:1;min-width:0}.conv .nm b{display:block;font-weight:700}.conv .nm span{display:block;color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{background:var(--c2);color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px}
+.chead{display:flex;align-items:center;gap:10px;position:sticky;top:-8px;background:linear-gradient(var(--bg) 70%,transparent);padding:6px 0 10px;z-index:3}
 #msgs{display:flex;flex-direction:column;gap:10px}.m{display:flex;gap:8px;align-items:flex-end;max-width:92%}.m.me{align-self:flex-end;flex-direction:row-reverse}
 .bub{padding:9px 13px;border-radius:18px 18px 18px 6px;background:rgba(255,255,255,.08);word-break:break-word}.m.me .bub{background:linear-gradient(135deg,rgba(255,210,63,.25),rgba(255,77,109,.25));border-radius:18px 18px 6px 18px}
-.meta{font-size:10.5px;color:var(--mut);margin-top:3px}.hop{color:var(--c1)}
+.who{font-size:11.5px;font-weight:700;margin-bottom:2px}.meta{font-size:10.5px;color:var(--mut);margin-top:3px}.hop{color:var(--c1)}
+.comp{position:sticky;bottom:88px;background:linear-gradient(transparent,var(--bg) 30%);padding:16px 0 0;margin-top:10px}
+/* apps */
+.tile{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.ap{text-align:center;font-size:11.5px;padding:10px 4px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.ap .av{margin:0 auto 6px;border-radius:16px}.ap b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;padding:0 4px}
+.aic{width:46px;height:46px;border-radius:12px;flex:none;object-fit:cover;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#fff}
+.dim{opacity:.55}
 #sheetbg{position:fixed;inset:0;background:#0009;display:none;z-index:20;align-items:flex-end}#sheetbg.on{display:flex}
-#sheet{width:100%;background:#151822;border-radius:28px 28px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));max-height:86%;overflow-y:auto;animation:up .25s ease;border-top:1px solid var(--line)}
+#sheet{width:100%;background:#151822;border-radius:28px 28px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));max-height:88%;overflow-y:auto;animation:up .25s ease;border-top:1px solid var(--line)}
 @keyframes up{from{transform:translateY(60%)}}.grab{width:42px;height:4px;background:#fff3;border-radius:9px;margin:2px auto 14px}
 .emo{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.emo button{font-size:24px;padding:8px;border-radius:14px;background:rgba(255,255,255,.06);border:2px solid transparent}.emo button.on{border-color:var(--c1)}
 .sw{display:flex;gap:10px;flex-wrap:wrap}.sw button{width:36px;height:36px;border-radius:50%;border:3px solid transparent}.sw button.on{border-color:#fff}
 #onb{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;flex-direction:column;padding:calc(30px + env(safe-area-inset-top)) 22px 22px;gap:14px;overflow-y:auto}#onb.on{display:flex}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--bad);flex:none}.dot.on{background:var(--ok)}
 .sw2{position:relative;width:50px;height:30px;background:#fff2;border-radius:99px;transition:.2s;flex:none;border:0}.sw2::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}.sw2.on{background:var(--ok)}.sw2.on::after{left:23px}
+.ck{width:24px;height:24px;border-radius:8px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}.ck.on{background:var(--ok);border-color:var(--ok);color:#111}
+.step{display:flex;gap:12px;margin:12px 0}.step i{width:28px;height:28px;border-radius:50%;background:var(--g);color:#1a1205;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;font-style:normal}
+.cred{background:rgba(255,255,255,.06);border-radius:16px;padding:12px 14px;margin:6px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}.cred b{font-size:17px;color:var(--c1);word-break:break-all}
 #toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(20px);background:#000d;border:1px solid var(--line);padding:10px 16px;border-radius:99px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:40;max-width:88%;text-align:center}#toast.on{opacity:1;transform:translateX(-50%)}
-a.btn{text-decoration:none;display:inline-block}
 </style></head><body>
-
-<!-- ZAPYA_UI_START -->
-<style>
-  .zapya-top-bar{position:relative;z-index:50;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 12px;background:#0f172a;border-bottom:1px solid rgba(255,255,255,0.12);pointer-events:auto}
-  .zapya-pill{border:0;border-radius:999px;padding:9px 16px;font-size:12px;font-weight:800;letter-spacing:0.4px;color:#fff;cursor:pointer;pointer-events:auto;touch-action:manipulation}
-  .zapya-pill-create{background:#3b49df}
-  .zapya-pill-join{background:#1da1f2}
-  .zapya-hero-row{position:relative;z-index:40;display:flex;justify-content:space-around;align-items:flex-start;gap:14px;padding:14px 10px 8px;pointer-events:auto}
-  .zapya-hero-item{display:flex;flex-direction:column;align-items:center;gap:8px;background:transparent;border:0;color:#fff;cursor:pointer;flex:1;pointer-events:auto;touch-action:manipulation}
-  .zapya-circle{width:82px;height:82px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,0.3)}
-  .zapya-circle-create{background:#3b49df;outline:2px dashed rgba(99,115,255,0.85);outline-offset:4px}
-  .zapya-circle-join{background:#1da1f2;outline:2px dashed rgba(56,189,248,0.85);outline-offset:4px}
-  .zapya-hero-label{font-size:12px;font-weight:800;letter-spacing:0.3px;text-align:center}
-  .zapya-sheet{position:relative;z-index:30;margin:8px 12px 14px;padding:12px;border-radius:14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);pointer-events:auto}
-  .zapya-btn-sm{border:0;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;color:#fff;cursor:pointer;pointer-events:auto;touch-action:manipulation}
-</style>
-
-<div class="zapya-top-bar" id="zapya-top-bar">
-  <button id="z-top-create" type="button" class="zapya-pill zapya-pill-create">CREAR GRUPO</button>
-  <button id="z-top-join" type="button" class="zapya-pill zapya-pill-join">UNIRSE A GRUPO</button>
-</div>
-
-<div class="zapya-hero-row" id="zapya-hero-row">
-  <button id="z-hero-create" type="button" class="zapya-hero-item">
-    <span class="zapya-circle zapya-circle-create">📡</span>
-    <span class="zapya-hero-label">CREAR GRUPO</span>
-  </button>
-  <button id="z-hero-join" type="button" class="zapya-hero-item">
-    <span class="zapya-circle zapya-circle-join">➕</span>
-    <span class="zapya-hero-label">UNIRSE A GRUPO</span>
-  </button>
-</div>
-
-<div id="zapya-panel" class="zapya-sheet">
-  <div id="zapya-status" style="font-size:12px;font-weight:700;margin-bottom:8px;color:#e2e8f0;">Listo para crear o unirte a un grupo local</div>
-
-  <div id="zapya-join-wrap" style="display:flex;gap:8px;margin-bottom:10px;">
-    <input id="zapya-join-input" type="text" placeholder="IP o ID del grupo (ej. 192.168.49.1)" style="flex:1;padding:8px 10px;border-radius:8px;background:#0b1120;color:#fff;border:1px solid rgba(255,255,255,0.2);font-size:12px;" />
-    <button id="z-btn-connect" type="button" class="zapya-btn-sm" style="background:#1da1f2;">Conectar</button>
-    <button id="z-btn-stop" type="button" class="zapya-btn-sm" style="background:#dc2626;">Apagar</button>
-  </div>
-
-  <div style="border-top:1px solid rgba(255,255,255,0.1);padding-top:8px;">
-    <div style="font-size:12px;font-weight:700;margin-bottom:6px;">APKs del dispositivo conectado</div>
-    <div style="display:flex;gap:8px;">
-      <select id="zapya-peer-sel" style="flex:1;padding:7px 8px;border-radius:8px;background:#0b1120;color:#fff;border:1px solid rgba(255,255,255,0.2);font-size:12px;">
-        <option value="">Buscando dispositivos...</option>
-      </select>
-      <button id="z-btn-apps" type="button" class="zapya-btn-sm" style="background:#2563eb;">Ver APKs</button>
-    </div>
-    <div id="zapya-apps-out" style="margin-top:8px;font-size:12px;"></div>
-  </div>
-</div>
-
-<script>
-(function(){
-  function setStatus(msg){
-    var el = document.getElementById("zapya-status");
-    if (el) el.textContent = msg;
-    if (typeof encimaToast === "function") {
-      try { encimaToast(msg); } catch (e) {}
-    }
-  }
-
-  async function callApi(path, payload){
-    if (typeof encimaRpc === "function") {
-      try {
-        return await encimaRpc(path, payload || {});
-      } catch (e) {}
-    }
-    var r = await fetch(path, {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify(payload || {})
-    });
-    return await r.json();
-  }
-
-  async function zCreate(){
-    setStatus("Creando grupo / señal Wi-Fi local...");
-    try {
-      var r = await callApi("/api/hotspot/start", {});
-      if (r && r.ssid) {
-        setStatus("Grupo activo | Red: " + r.ssid + " | Clave: " + (r.pass || ""));
-      } else if (r && r.error) {
-        setStatus("Aviso: " + r.error);
-      } else {
-        setStatus("Señal local iniciada");
-      }
-    } catch (e) {
-      setStatus("Error al iniciar señal: " + (e && e.message ? e.message : e));
-    }
-  }
-
-  function zOpenJoin(){
-    var inp = document.getElementById("zapya-join-input");
-    var panel = document.getElementById("zapya-panel");
-    if (panel) {
-      try { panel.scrollIntoView({behavior:"smooth", block:"nearest"}); } catch (e) {}
-    }
-    if (inp) {
-      try { inp.focus(); } catch (e) {}
-    }
-    setStatus("Escribe la IP o ID del grupo y pulsa Conectar");
-  }
-
-  async function zConnect(){
-    var inp = document.getElementById("zapya-join-input");
-    var target = (inp && inp.value || "").trim();
-    if (!target) {
-      setStatus("Escribe una IP o ID para unirte");
-      return;
-    }
-    setStatus("Conectando a " + target + "...");
-    try {
-      await callApi("/api/peers/add", {addr: target, ip: target, id: target});
-      setStatus("Solicitud enviada a " + target);
-    } catch (e) {
-      setStatus("Error al conectar con " + target);
-    }
-  }
-
-  async function zStop(){
-    try {
-      await callApi("/api/hotspot/stop", {});
-      setStatus("Señal / grupo apagado");
-    } catch (e) {
-      setStatus("No se pudo apagar la señal");
-    }
-  }
-
-  async function zLoadApps(){
-    var sel = document.getElementById("zapya-peer-sel");
-    var out = document.getElementById("zapya-apps-out");
-    if (!sel || !out) return;
-    var peer = decodeURIComponent(sel.value || "");
-    if (!peer) {
-      out.textContent = "Selecciona un dispositivo conectado primero.";
-      return;
-    }
-    out.textContent = "Consultando APKs...";
-    try {
-      var r = await callApi("/api/peer/apps", {peer: peer});
-      var apps = Array.isArray(r.apps) ? r.apps : [];
-      if (!apps.length) {
-        out.textContent = r.error || "No se encontraron APKs en el dispositivo.";
-        return;
-      }
-      out.innerHTML = apps.map(function(a){
-        var pkg = typeof a === "string" ? a : (a.package || a.pkg || a.name || "");
-        var name = (typeof a === "object" && a.label) ? a.label : pkg;
-        return '<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.08);">' +
-               '<span>' + name + '</span>' +
-               '<button type="button" data-pkg="' + encodeURIComponent(pkg) + '" class="z-exp-btn" style="border:0;border-radius:7px;padding:4px 8px;background:#0ea5e9;color:#fff;font-size:11px;font-weight:700;">Bajar APK</button>' +
-               '</div>';
-      }).join("");
-
-      out.querySelectorAll(".z-exp-btn").forEach(function(btn){
-        btn.addEventListener("click", function(ev){
-          ev.preventDefault();
-          ev.stopPropagation();
-          var pkg = decodeURIComponent(btn.getAttribute("data-pkg") || "");
-          btn.textContent = "...";
-          callApi("/api/peer/export_app", {peer: peer, package: pkg}).then(function(ex){
-            btn.textContent = (ex && ex.file) ? "Listo" : "Error";
-          }).catch(function(){
-            btn.textContent = "Error";
-          });
-        });
-      });
-    } catch (e) {
-      out.textContent = "Error al obtener APKs.";
-    }
-  }
-
-  async function zRefreshPeers(){
-    var sel = document.getElementById("zapya-peer-sel");
-    if (!sel) return;
-    try {
-      var r = await fetch("/api/state");
-      if (!r.ok) return;
-      var d = await r.json();
-      var peers = Array.isArray(d.peers) ? d.peers : [];
-      var prev = sel.value;
-      if (!peers.length) {
-        sel.innerHTML = '<option value="">Sin dispositivos conectados</option>';
-        return;
-      }
-      sel.innerHTML = peers.map(function(p){
-        var k = p.id || p.ip || p.addr || "";
-        var lbl = (p.name || "Dispositivo") + " (" + k + ")";
-        return '<option value="' + encodeURIComponent(k) + '">' + lbl + '</option>';
-      }).join("");
-      if (prev) sel.value = prev;
-    } catch (e) {}
-  }
-
-  function bindBtn(id, fn){
-    var el = document.getElementById(id);
-    if (!el || el.dataset.zBound) return;
-    el.dataset.zBound = "1";
-    el.addEventListener("click", function(ev){
-      ev.preventDefault();
-      ev.stopPropagation();
-      fn();
-    }, true);
-  }
-
-  function initZapya(){
-    bindBtn("z-top-create", zCreate);
-    bindBtn("z-hero-create", zCreate);
-    bindBtn("z-top-join", zOpenJoin);
-    bindBtn("z-hero-join", zOpenJoin);
-    bindBtn("z-btn-connect", zConnect);
-    bindBtn("z-btn-stop", zStop);
-    bindBtn("z-btn-apps", zLoadApps);
-    zRefreshPeers();
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initZapya);
-  } else {
-    initZapya();
-  }
-  setInterval(initZapya, 2000);
-})();
-</script>
-<!-- ZAPYA_UI_END -->
-
-
-
-
-<header><div class="logo">En<b>cima</b><small>pásamelo por encima</small></div><div id="chip"><i></i><span>…</span></div></header>
+<header><div class="logo">En<b>cima</b><small>pásamelo por encima</small></div><button class="ib" id="hbtn">🕘</button><button class="ib" id="abtn">＋</button></header>
 <main>
 <section class="tab on" id="t-home">
-  <div id="hero"><div class="ring"></div><div class="ring"></div><div class="ring"></div><div id="me"></div><div id="radar"></div></div>
-  <div style="text-align:center;margin-top:-8px"><h2 id="hi">Hola</h2><p class="mut" id="hisub"></p></div>
-  <div class="big"><button class="snd" id="bsend"><span>🚀</span>Enviar</button><button class="rcv" id="brecv"><span>📥</span>Recibir</button></div>
-  <div class="card"><div class="row"><h3 class="grow">Cerca de ti</h3><button class="btn s sm" id="padd2">+ Añadir</button></div><div id="near" class="plist" style="margin-top:10px"></div></div>
+  <div class="duo">
+    <button class="bigb a" id="bcreate"><div class="bigc"><i></i><b><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M2.5 19c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5z"/><path d="M15.5 14c3 0 6 1.7 6 4.8h-5c0-1.8-.5-3.4-1.9-4.4z"/></svg></b></div><strong>Crear grupo</strong></button>
+    <button class="bigb b" id="bjoin"><div class="bigc"><i></i><b><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.6"/><path d="M3 20c0-3.8 3.1-6 7-6s7 2.2 7 6z"/><path d="M19.5 5.5v6M16.5 8.5h6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></b></div><strong>Unirse a grupo</strong></button>
+  </div>
+  <div class="card"><div class="row"><h3 class="grow">Dispositivos en la red</h3><button class="btn s sm" id="padd2">Añadir</button></div><div id="near" class="plist" style="margin-top:10px"></div></div>
+  <button class="send" id="bsend" style="display:none">🚀 ENVIAR ARCHIVOS</button>
   <div class="card" id="trcard" style="display:none"><h3>Transferencias</h3><div id="tr"></div></div>
+  <div class="card"><h3>Bandeja de entrada</h3>
+    <div class="row" style="margin-top:12px;gap:16px"><div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="3.4"/><circle id="rgc" cx="18" cy="18" r="15.5" fill="none" stroke="#ffd23f" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="0 100"/></svg><b id="rgp">–</b></div>
+    <div class="grow"><b>Espacio disponible</b><div class="mut" id="rgt">—</div><div class="mut" style="margin-top:4px">Lo recibido se guarda dentro de Encima. Toca <b>Guardar</b> para llevarlo a Descargas.</div></div></div>
+    <h3 style="margin-top:16px">Todo lo recibido</h3><div class="cats" id="cats"></div></div>
+  <div class="card"><div class="row"><h3 class="grow">Archivos recibidos</h3><button class="btn s sm" onclick="go('files')">Ver todo</button></div><div id="recent"></div>
+    <button class="btn w" style="margin-top:10px" id="hbtn2">Ver historial de transferencias</button></div>
 </section>
 
 <section class="tab" id="t-files">
-  <div class="seg" id="fseg"><button class="on" data-s="mine">Míos</button><button data-s="apps" id="sapps">Apps</button><button data-s="peer">Vecino</button></div>
-  <div id="f-mine"><div class="card"><div class="row"><h3 class="grow">En este teléfono</h3><button class="btn sm" id="up">+ Añadir</button></div><div id="flist"></div></div></div>
+  <div class="seg" id="fseg"><button class="on" data-s="mine">Mis archivos</button><button data-s="apps" id="sapps">Mis apps</button><button data-s="peer">De un amigo</button></div>
+  <div id="f-mine"><div class="chips" id="fcats"></div><input id="fq" placeholder="Buscar archivos…" style="margin:10px 0 0">
+    <div class="card" style="margin-top:12px"><div class="row"><h3 class="grow" id="fttl">Recibidos y añadidos</h3><button class="btn sm" id="up">+ Añadir</button></div><div id="flist"></div></div></div>
   <div id="f-apps" hidden><input id="aq" placeholder="Buscar app…"><div class="tile" id="alist" style="margin-top:12px"></div></div>
-  <div id="f-peer" hidden><div class="chips" id="fpeers"></div><div class="card" style="margin-top:12px"><div id="plist"></div></div></div>
+  <div id="f-peer" hidden><div class="chips" id="fpeers"></div>
+    <div class="seg" id="pseg" style="margin-top:10px"><button class="on" data-s="apps">Sus apps</button><button data-s="files">Sus archivos</button></div>
+    <div id="p-apps" style="margin-top:12px"><input id="paq" placeholder="Buscar en sus apps…"><div class="chips" style="margin-top:8px"><div class="chip t on" id="ponly">Solo las que sirven en mi teléfono</div></div><div class="card" style="margin-top:10px"><div id="palist"></div></div></div>
+    <div id="p-files" hidden style="margin-top:12px"><div class="card"><div id="plist"></div></div></div></div>
 </section>
 
 <section class="tab" id="t-chat">
-  <div class="seg" id="cseg"><button class="on" data-s="msg">Mensajes</button><button data-s="voz">Voz</button></div>
-  <div id="c-msg"><div id="msgs"><div class="empty"><b>📡</b>Nada por aquí todavía.<br>Escribe algo y que corra la voz.</div></div>
-  <div style="position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 25%);padding:14px 0 0;margin-top:10px">
-   <div class="chips" id="rcp" style="margin-bottom:8px"></div>
-   <div class="row"><input id="txt" maxlength="280" placeholder="Mensaje corto…" autocomplete="off"><button class="btn" id="send">➤</button></div></div></div>
+  <div id="c-top"><div class="seg" id="cseg"><button class="on" data-s="msg">Chats</button><button data-s="voz">Voz</button></div></div>
+  <div id="c-list"><div class="card"><div class="row"><h3 class="grow">Conversaciones</h3><button class="btn sm" id="newchat">＋ Nuevo</button></div><div id="convs"></div></div></div>
+  <div id="c-view" hidden>
+    <div class="chead"><button class="ib" id="cback">‹</button><div id="chav"></div><div class="grow" id="chtt"></div><button class="ib" id="cmore">⋯</button></div>
+    <div id="msgs"></div>
+    <div class="comp"><div class="row"><input id="txt" maxlength="280" placeholder="Escribe un mensaje…" autocomplete="off"><button class="btn" id="send">➤</button></div></div>
+  </div>
   <div id="c-voz" hidden><div class="card"><h3>Llamada de voz</h3>
    <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px"><input id="room" placeholder="Sala" value="la-esquina"><select id="chost"></select><button class="btn" id="cjoin">🎙️ Entrar a la llamada</button></div>
    <p class="mut" id="cstat" style="margin-top:12px">Sin llamada.</p><div id="cpeers"></div><div id="audios"></div></div>
-   <p class="mut" style="margin-top:10px">La voz funciona mientras compartan red. Si el puente se aleja, se reengancha sola; tus mensajes siguen en cola.</p></div>
+   <p class="mut">La voz funciona mientras compartan red. Si el puente se aleja, se reengancha sola; tus mensajes siguen en cola.</p></div>
 </section>
 
 <section class="tab" id="t-rules">
@@ -352,11 +148,12 @@ a.btn{text-decoration:none;display:inline-block}
   <div class="card"><div class="row"><div class="grow"><b>Recibir archivos</b><div class="mut">Si lo apagas, nadie puede enviarte nada.</div></div><button class="sw2" id="acc"></button></div></div>
   <div class="card"><div class="row"><h3 class="grow">Vecinos</h3><button class="btn s sm" id="sy">Sincronizar</button></div><div id="peers"></div>
   <div class="row" style="margin-top:10px"><input id="purl" placeholder="192.168.43.1:8080"><button class="btn" id="padd">Añadir</button></div></div>
+  <div class="card"><h3>Ayuda</h3><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px"><button class="btn s w" id="hhelp">¿Cómo conectarme con un amigo?</button><button class="btn s w" id="hhist">Historial de transferencias</button></div></div>
   <div class="card"><h3>Respaldo</h3><div class="row" style="margin-top:10px"><button class="btn s" id="exp">Exportar</button><button class="btn s" id="imp">Importar</button></div></div>
   <p class="mut" id="about" style="text-align:center"></p>
 </section>
 </main>
-<nav><button class="on" data-t="home"><span>🏠</span>Inicio</button><button data-t="files"><span>📁</span>Archivos</button><button data-t="chat"><span>💬</span>Chat</button><button data-t="rules"><span>⚡</span>Jugadas</button><button data-t="net"><span>🧑</span>Yo</button></nav>
+<nav><button class="on" data-t="home"><span>🏠</span>Inicio</button><button data-t="files"><span>📁</span>Archivos</button><button data-t="chat"><span>💬</span>Chat<em id="nbad"></em></button><button data-t="rules"><span>⚡</span>Jugadas</button><button data-t="net"><span>🧑</span>Yo</button></nav>
 <div id="sheetbg"><div id="sheet"></div></div>
 <div id="onb"></div><div id="toast"></div>
 
@@ -369,59 +166,59 @@ const api=(p,b)=>new Promise((ok,no)=>{const id=++_n;_cb[id]=r=>r&&r.error?no(Er
  try{EncimaApi.call(p,JSON.stringify(b||{}),id)}catch(e){delete _cb[id];no(Error('sin conexión con el nodo'))}});
 const COLORS=['#ff4d6d','#ffd23f','#29d3c2','#7c5cff','#3ddc84','#ff8a3d','#38bdf8','#f472b6'],EMOJIS=['😎','🦊','🐯','🦁','🐼','🐸','🦄','🐙','🚀','🔥','⚡','🌴'];
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
-const S={st:null,prof:{},tab:'home',to:'*',tr:[],rate:{},files:[],peerSel:null,apps:null,inbox:[]};
+const S={st:null,tab:'home',tr:[],rate:{},files:[],fcat:'all',peerSel:null,myApps:null,pApps:null,icons:{},chatKey:null,chats:[],contacts:{},sendTo:[],onlyOk:true,pmode:'apps'};
 const ME=()=>S.st?S.st.node:'';
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
-const ago=s=>s<60?'ahora':s<3600?Math.floor(s/60)+' min':Math.floor(s/3600)+' h';
-const sz=n=>n>1e6?(n/1e6).toFixed(1)+' MB':Math.max(1,Math.ceil(n/1e3))+' KB';
-const av=(p,n=46)=>{p=p||{};const c=p.color||COLORS[hash(p.id||p.url||p.name||'x')%8];
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2800)}
+const ago=s=>s<60?'ahora':s<3600?Math.floor(s/60)+' min':s<86400?Math.floor(s/3600)+' h':Math.floor(s/86400)+' d';
+const sz=n=>n>=1e9?(n/1e9).toFixed(1)+' GB':n>=1e6?(n/1e6).toFixed(1)+' MB':Math.max(1,Math.ceil(n/1e3))+' KB';
+const av=(p,n=46)=>{p=p||{};const c=p.color||COLORS[hash(p.id||p.name||'x')%8];
  return p.photo?`<img class="av" src="${p.photo}" style="width:${n}px;height:${n}px">`:`<div class="av" style="width:${n}px;height:${n}px;font-size:${Math.round(n*.5)}px;background:linear-gradient(135deg,${c},${c}88)">${esc(p.emoji||(p.name||'?')[0].toUpperCase())}</div>`};
 const pk=p=>p.id||(p.host+':'+p.port),online=p=>!!p.online,pname=p=>p.name||('Nodo '+String(p.id||p.host).slice(-4));
 const pav=p=>({id:pk(p),name:pname(p),emoji:p.emoji,color:p.color,photo:p.photo});
-const icon=n=>{n=n.toLowerCase();return/\.(apk|apks|xapk|apkm)$/.test(n)?'🤖':/\.(jpe?g|png|gif|webp)$/.test(n)?'🖼️':/\.(mp4|mkv|3gp|avi)$/.test(n)?'🎬':/\.(mp3|m4a|ogg|wav)$/.test(n)?'🎵':/\.(zip|rar|7z)$/.test(n)?'🗜️':/\.pdf$/.test(n)?'📕':'📄'};
+const CAT={apps:['🤖','App','#18c8ff'],photos:['🖼️','Galería','#13d6a0'],videos:['🎬','Video','#7c4dff'],audio:['🎵','Música','#f43f5e'],docs:['📄','Archivos','#ffb02e'],other:['📦','Otros','#4a7cf0']};
+const icon=n=>{const c=CAT[catOf(n)];return c?c[0]:'📄'};
+const catOf=n=>{n=n.toLowerCase();return/\.(apk|apks|xapk|apkm)$/.test(n)?'apps':/\.(jpe?g|png|gif|webp|heic|bmp)$/.test(n)?'photos':/\.(mp4|mkv|3gp|avi|webm|mov)$/.test(n)?'videos':/\.(mp3|m4a|ogg|wav|flac|aac|opus)$/.test(n)?'audio':/\.(pdf|docx?|xlsx?|pptx?|txt|csv|json|odt|ods)$/.test(n)?'docs':'other'};
 
 /* ---- navegación ---- */
 function go(t){S.tab=t;$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));$$('.tab').forEach(x=>x.classList.toggle('on',x.id=='t-'+t));
- if(t=='files')files();if(t=='rules')rules();if(t=='chat')inbox()}
+ if(t=='files'){files();if(!$('#f-peer').hidden)peerTab()}if(t=='rules')rules();if(t=='chat')chatTick();if(t=='home')homeData()}
 $$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
 function seg(id,fn){$$('#'+id+' button').forEach(b=>b.onclick=()=>{$$('#'+id+' button').forEach(x=>x.classList.toggle('on',x==b));fn(b.dataset.s)})}
-seg('fseg',s=>{['mine','apps','peer'].forEach(k=>$('#f-'+k).hidden=k!=s);if(s=='apps')loadApps();if(s=='peer')renderFpeers()});
-seg('cseg',s=>{$('#c-msg').hidden=s!='msg';$('#c-voz').hidden=s!='voz'});
+seg('fseg',s=>{['mine','apps','peer'].forEach(k=>$('#f-'+k).hidden=k!=s);if(s=='apps')loadMyApps();if(s=='peer')peerTab()});
+seg('cseg',s=>{$('#c-list').hidden=s!='msg';$('#c-voz').hidden=s!='voz';if(s=='msg')loadChats()});
+seg('pseg',s=>{S.pmode=s;$('#p-apps').hidden=s!='apps';$('#p-files').hidden=s!='files';peerTab()});
 function sheet(html){$('#sheet').innerHTML='<div class="grab"></div>'+html;$('#sheetbg').classList.add('on')}
 function closeSheet(){$('#sheetbg').classList.remove('on')}
 $('#sheetbg').onclick=e=>{if(e.target.id=='sheetbg')closeSheet()};
 
-/* ---- estado ---- */
+/* ---- estado general ---- */
 async function status(){
- try{const s=await api('/api/status');S.st=s;const me=s.profile;const up=s.peers.filter(online);
-  $('#chip').className=up.length?'on':'';$('#chip span').textContent=up.length?up.length+' cerca':'sin vecinos';
-  $('#me').innerHTML=av({...me,id:s.node},72);$('#hi').textContent='Hola, '+me.name;
-  $('#hisub').textContent=(me.status?me.status+' · ':'')+'ID '+s.node;
-  radar(s.peers);near(s.peers);net(s);renderRcp();
+ try{const s=await api('/api/status');S.st=s;const me=s.profile,up=s.peers.filter(online);
+  $('#bsend').style.display=up.length?'':'none';
+  const nb=$('#nbad');nb.style.display=s.unread?'block':'none';nb.textContent=s.unread>9?'9+':s.unread;
+  near(s.peers);net(s);
   if(!me.set&&!$('#onb').classList.contains('on'))profileSheet(true);
   $('#sapps').style.display=s.android?'':'none';
- }catch(e){$('#chip').className='';$('#chip span').textContent='nodo caído'}
+ }catch(e){}
 }
-function radar(peers){const ps=peers.filter(online).slice(0,7);
- $('#radar').innerHTML=ps.map(p=>{const a=(hash(pk(p))%360)*Math.PI/180,r=105+hash(pk(p))%35;
-  return `<div class="pn" style="left:calc(50% + ${Math.cos(a)*r*1.1}px);top:calc(50% + ${Math.sin(a)*r*.95}px)" onclick="peerSheet('${esc(pk(p))}')">${av(pav(p),48)}<div>${esc(pname(p))}</div></div>`}).join('')}
-function near(peers){$('#near').innerHTML=peers.length?peers.map(p=>`<div class="pc" onclick="peerSheet('${esc(pk(p))}')">${av(pav(p),56)}<b>${esc(pname(p))}</b><div class="mut">${online(p)?'● cerca':'sin señal'}</div></div>`).join(''):'<div class="empty" style="width:100%"><b>🛰️</b>Nadie cerca todavía.<br>Conéctate al mismo Wi-Fi o hotspot.</div>'}
-function peerSheet(url){const p=S.st.peers.find(x=>pk(x)==url);if(!p)return;
- sheet(`<div style="text-align:center">${av(pav(p),84)}<h2 style="margin-top:8px">${esc(pname(p))}</h2><p class="mut">${esc(p.status||'')}</p><p class="mut">${esc(p.host)}:${p.port}</p></div>
- <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px"><button class="btn" onclick="pickSend('${esc(url)}')">🚀 Enviarle archivos</button>
- <button class="btn s" onclick="closeSheet();S.peerSel='${esc(url)}';go('files');$$('#fseg button')[2].click()">📂 Ver sus archivos</button>
- <button class="btn s" onclick="closeSheet();S.to='${esc(p.id||'*')}';go('chat');renderRcp()">💬 Escribirle</button></div>`)}
+function near(peers){$('#near').innerHTML=peers.length?peers.map(p=>`<div class="pc ${online(p)?'':'off'}" onclick="peerSheet('${esc(pk(p))}')">${av(pav(p),56)}<b>${esc(pname(p))}</b><div class="mut">${p.proto&&p.proto!=2?'⚠ versión vieja':online(p)?'● conectado':'sin señal'}</div></div>`).join(''):'<div class="empty" style="width:100%"><b>🛰️</b>Nadie cerca todavía.<br>Toca <b style="display:inline">CREAR GRUPO</b> o <b style="display:inline">UNIRSE A GRUPO</b>.</div>'}
+async function homeData(){
+ try{const t=await api('/api/storage');const used=t.total?Math.round((t.total-t.free)*100/t.total):0;
+  $('#rgc').setAttribute('stroke-dasharray',(used*97.4/100)+' 100');$('#rgp').textContent=used+'%';$('#rgt').textContent=sz(t.free)+' libres de '+sz(t.total);
+  $('#cats').innerHTML=Object.keys(CAT).map(k=>{const c=t.cats[k]||{n:0,size:0};return `<button class="cat" onclick="S.fcat='${k}';go('files');renderFiles()"><i style="background:${CAT[k][2]}">${CAT[k][0]}</i>${CAT[k][1]} (${c.n})<small>${sz(c.size)}</small></button>`}).join('')}catch(e){}
+ await files(true)}
+function recent(){const f=S.files.slice(0,4);$('#recent').innerHTML=f.length?f.map((x,i)=>rowFile(x,i,true)).join(''):'<div class="empty"><b>📭</b>Aún no hay archivos recibidos.</div>'}
 
 /* ---- perfil: cada instalación es una persona ---- */
 function profileSheet(first){const me=S.st.profile;let cur={...me};if(first&&!me.set)cur.name='';
- const draw=()=>{const h=`<h2>${first?'¡Bienvenido a Encima!':'Mi perfil'}</h2><p class="mut" style="margin-bottom:14px">${first?'Cada teléfono es una persona. Así te van a ver los demás.':'Así te ven tus vecinos.'}</p>
- <div style="text-align:center;margin-bottom:14px" id="pv">${av({...cur,id:me.node},88)}</div>
+ const draw=()=>{const h=`<h2>${first?'¡Bienvenido a Encima!':'Mi perfil'}</h2><p class="mut" style="margin-bottom:14px">${first?'Cada teléfono es una persona. Así te van a ver los demás.':'Así te ven tus amigos.'}</p>
+ <div style="text-align:center;margin-bottom:14px">${av({...cur,id:me.node},88)}</div>
  <div class="row" style="justify-content:center;margin-bottom:14px"><button class="btn s sm" id="pph">📷 Foto</button>${cur.photo?'<button class="btn s sm" id="pnp">Quitar foto</button>':''}<input type="file" id="pf" accept="image/*" hidden></div>
  <input id="pn" maxlength="24" placeholder="Tu nombre o apodo" value="${esc(cur.name)}" style="margin-bottom:10px">
  <input id="ps" maxlength="60" placeholder="Tu estado (ej. en la obra, libre…)" value="${esc(cur.status)}" style="margin-bottom:14px">
  <h3 style="margin-bottom:8px">Avatar</h3><div class="emo">${EMOJIS.map(e=>`<button class="${cur.emoji==e?'on':''}" data-e="${e}">${e}</button>`).join('')}</div>
  <h3 style="margin:14px 0 8px">Color</h3><div class="sw">${COLORS.map(c=>`<button class="${cur.color==c?'on':''}" data-c="${c}" style="background:${c}"></button>`).join('')}</div>
- <button class="btn" id="psave" style="width:100%;margin-top:20px">${first?'Entrar':'Guardar'}</button>`;
+ <button class="btn w" id="psave" style="margin-top:20px">${first?'Entrar':'Guardar'}</button>`;
  const box=first?$('#onb'):$('#sheet');if(first){box.classList.add('on');box.innerHTML=h}else{sheet(h)}
  const keep=()=>{cur.name=$('#pn').value;cur.status=$('#ps').value};
  $$('[data-e]').forEach(b=>b.onclick=()=>{keep();cur.emoji=b.dataset.e;draw()});$$('[data-c]').forEach(b=>b.onclick=()=>{keep();cur.color=b.dataset.c;draw()});
@@ -432,79 +229,172 @@ function profileSheet(first){const me=S.st.profile;let cur={...me};if(first&&!me
  draw()}
 function toJpeg(f){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),s=Math.min(i.width,i.height);x.drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,96,96);ok(c.toDataURL('image/jpeg',.7))};i.onerror=no;i.src=URL.createObjectURL(f)})}
 
-/* ---- enviar / recibir ---- */
-function pickPeer(title,cb){const ps=S.st.peers.filter(online);
- sheet(`<h2>${title}</h2><div style="margin-top:12px">${ps.length?ps.map(p=>`<div class="f" onclick="window._pp('${esc(pk(p))}')">${av(pav(p),48)}<div class="nm"><b>${esc(pname(p))}</b><span class="mut">${esc(p.status||'cerca')}</span></div><span>›</span></div>`).join(''):'<div class="empty"><b>🛰️</b>No hay vecinos conectados.<br>Pídele que abra Encima en el mismo Wi-Fi.</div>'}</div>`);
- window._pp=u=>{closeSheet();cb(u)}}
-async function sendFiles(names,url){try{for(const n of names)await api('/api/send_file',{peer:url,name:n});toast('Enviando '+names.length+' archivo(s)…');go('home');trPoll(true)}catch(e){toast(e.message)}}
+/* ---- crear grupo / unirse a grupo (como Zapya) ---- */
+const addr=()=>S.st?((S.st.ips[0]||'tu-ip')+':'+S.st.port):'';
+async function groupSheet(){
+ sheet('<div class="empty"><b>📡</b>Creando tu grupo…</div>');
+ let r={};try{r=await api('/api/group_start',{})}catch(e){r={ok:false,message:e.message}}
+ const dev=()=>S.st?S.st.peers.filter(online).map(p=>`<div class="f">${av(pav(p),40)}<div class="nm"><b>${esc(pname(p))}</b></div><span class="dot on"></span></div>`).join('')||'<p class="mut">Esperando a tus amigos…</p>':'';
+ const draw=()=>sheet(`<h2>${r.ok?'Tu grupo está activo':'Crea tu grupo'}</h2>
+ ${r.ok&&r.ssid?`<p class="mut" style="margin:6px 0 10px">Tus amigos tocan <b>UNIRSE A GRUPO</b> y se conectan a esta red:</p>
+   <div class="cred"><span class="mut">Red</span><b>${esc(r.ssid)}</b></div><div class="cred"><span class="mut">Clave</span><b>${esc(r.pass)}</b><button class="btn s sm" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(r.pass)}');toast('Clave copiada')">Copiar</button></div>`
+  :r.ok?`<p class="mut" style="margin:6px 0 10px">${esc(r.message||'Tu zona Wi-Fi está lista.')} Tus amigos se conectan a esa red y abren Encima.</p><button class="btn s w" onclick="api('/api/open_settings',{what:'hotspot'})">Ver nombre y clave de mi zona Wi-Fi</button>`
+  :`<p style="margin:8px 0">${esc(r.message||'No se pudo crear el grupo.')}</p>
+   <div class="step"><i>1</i><div>Enciende la <b>zona Wi-Fi</b> (hotspot) de tu teléfono.<br><button class="btn s sm" style="margin-top:6px" onclick="api('/api/open_settings',{what:'hotspot'})">Abrir ajustes de zona Wi-Fi</button></div></div>
+   <div class="step"><i>2</i><div>Tus amigos se conectan a esa red y tocan <b>UNIRSE A GRUPO</b>.</div></div>`}
+ <h3 style="margin:14px 0 4px">Conectados ahora</h3><div id="gdev">${dev()}</div>
+ <div class="cred"><span class="mut">Mi dirección</span><b>${esc(addr())}</b></div>
+ ${r.ok?'<button class="btn r w" style="margin-top:12px" onclick="api(\'/api/group_stop\',{});closeSheet();toast(\'Grupo cerrado\')">Cerrar grupo</button>':''}`);
+ draw();clearInterval(groupSheet.t);groupSheet.t=setInterval(()=>{if(!$('#sheetbg').classList.contains('on')||!$('#gdev'))return clearInterval(groupSheet.t);$('#gdev').innerHTML=dev()},2500)}
+function joinSheet(){
+ const draw=()=>{const up=S.st?S.st.peers.filter(online):[];
+  sheet(`<h2>Unirse a un grupo</h2>
+  <div class="step"><i>1</i><div>Conéctate a la <b>red Wi-Fi de tu amigo</b> (la que le salió al crear el grupo).<br><button class="btn sm" style="margin-top:6px" onclick="api('/api/open_settings',{what:'wifi'})">Abrir Wi-Fi</button></div></div>
+  <div class="step"><i>2</i><div>Vuelve a Encima: los dispositivos aparecen solos.</div></div>
+  <h3 style="margin:14px 0 4px">Dispositivos encontrados</h3>
+  <div id="jdev">${up.length?up.map(p=>`<div class="f" onclick="closeSheet();peerSheet('${esc(pk(p))}')">${av(pav(p),44)}<div class="nm"><b>${esc(pname(p))}</b><span class="mut">${esc(p.status||'conectado')}</span></div><span class="pill Compatible">Conectado</span></div>`).join(''):'<div class="empty"><b>🔎</b>Buscando…</div>'}</div>
+  <p class="mut" style="margin-top:10px">¿No aparece? Escribe su dirección:</p>
+  <div class="row" style="margin-top:6px"><input id="ju" placeholder="192.168.43.1:8080"><button class="btn" onclick="addPeer($('#ju').value)">Conectar</button></div>`)};
+ draw();clearInterval(joinSheet.t);let last=-1;joinSheet.t=setInterval(()=>{if(!$('#sheetbg').classList.contains('on')||!$('#jdev'))return clearInterval(joinSheet.t);const n=S.st?S.st.peers.filter(online).length:0;if(n!=last){last=n;const u=document.activeElement;if(!u||u.id!='ju')draw()}},2500)}
+$('#bcreate').onclick=groupSheet;$('#bjoin').onclick=joinSheet;
+$('#hhelp').onclick=()=>sheet(`<h2>¿Cómo conectarme?</h2>
+ <div class="step"><i>1</i><div>Uno toca <b>CREAR GRUPO</b>. Se enciende una red Wi-Fi sin internet y te muestra su nombre y clave.</div></div>
+ <div class="step"><i>2</i><div>Los demás conectan su Wi-Fi a esa red y tocan <b>UNIRSE A GRUPO</b>.</div></div>
+ <div class="step"><i>3</i><div>Se ven entre todos. Ya pueden enviarse archivos, apps y chatear.</div></div>
+ <p class="mut">También sirve cualquier Wi-Fi o zona Wi-Fi donde estén todos juntos. Con un chip de Wi-Fi no se puede estar en dos redes a la vez, por eso los mensajes se pasan de un grupo a otro cuando se acercan.</p>`);
+
+function peerSheet(url){const p=S.st.peers.find(x=>pk(x)==url);if(!p)return;
+ sheet(`<div style="text-align:center">${av(pav(p),84)}<h2 style="margin-top:8px">${esc(pname(p))}</h2><p class="mut">${esc(p.status||'')}</p><p class="mut">${esc(p.host)}:${p.port}${p.proto&&p.proto!=2?' · versión vieja de Encima':''}</p></div>
+ <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px"><button class="btn" onclick="closeSheet();S.sendTo=['${esc(pk(p))}'];sendPick()">🚀 Enviarle archivos</button>
+ <button class="btn s" onclick="closeSheet();S.peerSel='${esc(pk(p))}';S.pmode='apps';go('files');$$('#fseg button')[2].click()">📱 Ver sus apps y archivos</button>
+ <button class="btn s" onclick="closeSheet();go('chat');openChat('${esc(p.id)}')">💬 Escribirle</button></div>`)}
+
+/* ---- enviar (a uno o a varios) ---- */
+function pickPeers(title,cb){const ps=S.st.peers.filter(online);const sel=new Set(S.sendTo&&S.sendTo.length?S.sendTo:[]);
+ const draw=()=>{sheet(`<h2>${title}</h2><p class="mut">Puedes elegir a varios.</p><div style="margin-top:10px">${ps.length?ps.map(p=>`<div class="f" onclick="window._tg('${esc(pk(p))}')">${av(pav(p),44)}<div class="nm"><b>${esc(pname(p))}</b><span class="mut">${esc(p.status||'conectado')}</span></div><div class="ck ${sel.has(pk(p))?'on':''}">${sel.has(pk(p))?'✓':''}</div></div>`).join(''):'<div class="empty"><b>🛰️</b>No hay nadie conectado.<br>Crea un grupo o únete a uno.</div>'}</div>
+  <button class="btn w" style="margin-top:12px" ${sel.size?'':'disabled'} onclick="window._go()">Enviar${sel.size?' a '+sel.size:''}</button>`)};
+ window._tg=k=>{sel.has(k)?sel.delete(k):sel.add(k);draw()};window._go=()=>{closeSheet();cb([...sel])};draw()}
+async function sendTo(names,peers){let n=0;try{for(const p of peers)for(const f of names){await api('/api/send_file',{peer:p,name:f});n++}toast('Enviando '+n+' archivo(s)…');go('home');trPoll(true)}catch(e){toast(e.message)}}
 async function pickNative(){toast('Elige los archivos…');try{const r=await api('/api/pick',{});return r.names||[]}catch(e){toast(e.message);return[]}}
-window.pickSend=async url=>{closeSheet();const n=await pickNative();if(n.length){files();sendFiles(n,url)}};
-$('#bsend').onclick=async()=>{const n=await pickNative();if(!n.length)return;files();pickPeer('¿A quién se lo envías?',u=>sendFiles(n,u))};
+async function sendPick(){const n=await pickNative();if(!n.length)return;files();if(S.sendTo.length)sendTo(n,S.sendTo);else pickPeers('¿A quién se lo envías?',p=>sendTo(n,p))}
+$('#bsend').onclick=()=>{S.sendTo=[];sendPick()};
 $('#up').onclick=async()=>{const n=await pickNative();if(n.length){files();toast(n.length+' archivo(s) añadidos')}};
-$('#brecv').onclick=()=>{const s=S.st;sheet(`<div style="text-align:center"><div style="font-size:54px">📥</div><h2>Listo para recibir</h2>
- <p class="mut" style="margin:6px 0 14px">${s.accept?'Tus vecinos pueden enviarte archivos y mensajes.':'⚠️ La recepción está apagada (actívala en Yo).'}</p></div>
- <div class="card" style="text-align:center"><div class="mut">Tu dirección</div><b style="font-size:19px;color:var(--c1)">${esc((s.ips[0]||'tu-ip'))}:${s.port}</b><div class="mut" style="margin-top:6px">Si tu vecino no te ve solo, que la escriba en "Añadir".</div></div>
- <div class="row" style="margin-top:12px"><span class="grow">Recibir archivos</span><button class="sw2 ${s.accept?'on':''}" onclick="toggleAcc(this)"></button></div>`)};
-window.toggleAcc=async b=>{const on=!b.classList.contains('on');await api('/api/accept',{on});b.classList.toggle('on',on);S.st.accept=on;$('#acc').classList.toggle('on',on)};
-$('#acc').onclick=async()=>{await toggleAcc($('#acc'));toast($('#acc').classList.contains('on')?'Recepción encendida':'Recepción apagada')};
+$('#hbtn').onclick=$('#hbtn2').onclick=$('#hhist').onclick=async()=>{let h=[];try{h=(await api('/api/history',{})).history}catch(e){}
+ sheet(`<h2>Historial</h2><div style="margin-top:8px">${h.length?h.map(x=>`<div class="f"><div class="fi">${icon(x.name)}</div><div class="nm"><b>${esc(x.name)}</b><span class="mut">${x.kind=='send'?'Enviado a':'Recibido de'} ${esc(peerName(x.peer))} · ${x.state=='ok'?sz(x.total):'✖ '+esc(x.err)} · ${ago(Math.max(0,(Date.now()-x.t)/1000))}</span></div></div>`).join(''):'<div class="empty"><b>🕘</b>Aún no hay transferencias.</div>'}</div>`)};
+const peerName=id=>{const p=S.st&&S.st.peers.find(x=>x.id==id);return p?pname(p):'un amigo'};
+$('#abtn').onclick=$('#padd2').onclick=()=>sheet(`<h2>Añadir dispositivo</h2><p class="mut" style="margin:6px 0 12px">Escribe la dirección que le sale a tu amigo (en CREAR GRUPO, abajo: “Mi dirección”).</p><input id="pu" placeholder="192.168.43.1:8080"><button class="btn w" style="margin-top:12px" onclick="addPeer($('#pu').value);closeSheet()">Añadir</button>`);
 
 /* ---- transferencias ---- */
 async function trPoll(now){clearTimeout(trPoll.t);
- try{const r=await api('/api/transfers');const t=Date.now()/1e3;
-  r.transfers.forEach(x=>{const p=S.rate[x.id];if(p&&t>p.t){x.rate=Math.max(0,(x.done-p.done)/(t-p.t))}else x.rate=0;S.rate[x.id]={done:x.done,t}});
+ try{const r=await api('/api/transfers',{});const t=Date.now()/1e3;
+  r.transfers.forEach(x=>{const p=S.rate[x.id];if(p&&t>p.t){x.rate=Math.max(0,(x.done-p.done)/(t-p.t))}else x.rate=0;S.rate[x.id]={done:x.done,t,seen:p&&p.seen}});
   S.tr=r.transfers;const run=r.transfers.filter(x=>x.state=='run');$('#trcard').style.display=r.transfers.length?'':'none';
-  $('#tr').innerHTML=r.transfers.slice(0,6).map(x=>{const pct=x.total?Math.min(100,x.done*100/x.total):0,pe=(S.st?S.st.peers.find(p=>pk(p)==x.peer):0);
-   return `<div class="f"><div class="fi">${icon(x.name)}</div><div class="nm"><b>${esc(x.name)}</b><div class="mut">${x.kind=='send'?'→':'←'} ${esc(pe?pname(pe):x.peer)} · ${x.state=='run'?sz(x.rate)+'/s':x.state=='ok'?'✔ listo':'✖ '+esc(x.err)}</div>${x.state=='run'?`<div class="bar"><i style="width:${pct}%"></i></div>`:''}</div>${x.state=='run'?`<b>${Math.round(pct)}%</b>`:''}</div>`}).join('');
-  if(!run.length&&S.tr.some(x=>x.state=='ok'&&!S.rate[x.id].seen)){S.tr.forEach(x=>S.rate[x.id].seen=1);if(S.tab=='files')files()}
+  $('#tr').innerHTML=r.transfers.slice(0,6).map(x=>{const pct=x.total?Math.min(100,x.done*100/x.total):0,eta=x.rate>0&&x.total?Math.ceil((x.total-x.done)/x.rate):0;
+   return `<div class="f"><div class="fi">${icon(x.name)}</div><div class="nm"><b>${esc(x.name)}</b><div class="mut">${x.kind=='send'?'→':'←'} ${esc(peerName(x.peer))} · ${x.state=='run'?sz(x.rate)+'/s'+(eta?' · '+(eta>60?Math.ceil(eta/60)+' min':eta+' s'):''):x.state=='ok'?'✔ listo':'✖ '+esc(x.err)}</div>${x.state=='run'?`<div class="bar"><i style="width:${pct}%"></i></div>`:''}</div>${x.state=='run'?`<b>${Math.round(pct)}%</b>`:''}</div>`}).join('');
+  const fin=r.transfers.filter(x=>x.state!='run'&&!S.rate[x.id].seen);if(!run.length&&fin.length){fin.forEach(x=>S.rate[x.id].seen=1);files();homeData()}
  }catch(e){}
  trPoll.t=setTimeout(()=>trPoll(),S.tr.some(x=>x.state=='run')?700:3500)}
 
 /* ---- archivos ---- */
-async function files(){const r=await api('/api/files').catch(()=>({files:[]}));S.files=r.files;
- $('#flist').innerHTML=r.files.length?r.files.map((f,i)=>{const a=f.apk;return `<div class="f"><div class="fi">${icon(f.name)}</div><div class="nm"><b>${esc(f.name)}</b><span class="mut">${sz(f.size)}${a?' · '+esc(a.package||a.kind):''}</span></div>
-  ${a?`<span class="pill ${a.verdict.split(' ')[0]}" onclick="why(${i})">${esc(a.verdict)}</span>`:''}</div>
-  <div class="row" style="padding:0 0 10px 56px;gap:8px"><button class="btn sm" onclick="oneSend(${i})">Enviar</button>${a&&S.st&&S.st.android&&(a.kind=='apk'||a.kind=='bundle')?`<button class="btn s sm" onclick="inst(${i})">Instalar</button>`:''}<button class="btn s sm" onclick="saveF(${i})">Guardar</button><button class="btn s sm" onclick="delF(${i})">🗑</button></div>
-  ${a?`<div class="why" id="why${i}" hidden>${a.reasons.map(esc).join('<br>')}</div>`:''}`}).join(''):'<div class="empty"><b>📂</b>Carpeta vacía.<br>Añade un APK o lo que quieras pasar.</div>'}
-window.why=i=>{const d=$('#why'+i);d.hidden=!d.hidden};
-window.oneSend=i=>pickPeer('¿A quién se lo envías?',u=>sendFiles([S.files[i].name],u));
+const rowFile=(f,i,mini)=>{const a=f.apk;
+ return `<div class="f"><div class="fi">${icon(f.name)}</div><div class="nm"><b>${esc(f.name)}</b><span class="mut">${sz(f.size)}${a?' · '+esc(a.package||a.kind):''}</span></div>${a?`<span class="pill ${a.verdict.split(' ')[0]}" onclick="why(${i})">${esc(a.verdict)}</span>`:''}</div>
+ ${mini?'':`<div class="row" style="padding:0 0 10px 56px;gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="oneSend(${i})">Enviar</button>${a&&S.st&&S.st.android&&(a.kind=='apk'||a.kind=='bundle')?`<button class="btn s sm" onclick="inst(${i})">Instalar</button>`:(a?'':`<button class="btn s sm" onclick="openF(${i})">Abrir</button>`)}<button class="btn s sm" onclick="saveF(${i})">Guardar</button><button class="btn s sm" onclick="delF(${i})">🗑</button></div>`}
+ ${a?`<div class="why" id="why${i}" hidden>${a.reasons.map(esc).join('<br>')}</div>`:''}`};
+async function files(quiet){const r=await api('/api/files',{}).catch(()=>({files:[]}));S.files=r.files;if(S.tab=='home')recent();if(!quiet||S.tab=='files')renderFiles()}
+function renderFiles(){const cnt={all:S.files.length};S.files.forEach(f=>cnt[f.cat]=(cnt[f.cat]||0)+1);
+ $('#fcats').innerHTML=[['all','Todo']].concat(Object.keys(CAT).map(k=>[k,CAT[k][1]])).map(([k,l])=>`<div class="chip t ${S.fcat==k?'on':''}" onclick="S.fcat='${k}';renderFiles()">${l} ${cnt[k]||0}</div>`).join('');
+ const q=$('#fq').value.toLowerCase();const list=S.files.map((f,i)=>({f,i})).filter(x=>(S.fcat=='all'||x.f.cat==S.fcat)&&x.f.name.toLowerCase().includes(q));
+ $('#flist').innerHTML=list.length?list.map(x=>rowFile(x.f,x.i)).join(''):'<div class="empty"><b>📂</b>No hay nada aquí.<br>Añade archivos o recíbelos de un amigo.</div>'}
+$('#fq').oninput=renderFiles;
+window.why=i=>{const d=$('#why'+i);if(d)d.hidden=!d.hidden};
+window.oneSend=i=>pickPeers('¿A quién se lo envías?',p=>sendTo([S.files[i].name],p));
 window.inst=i=>{const f=S.files[i];if(f.apk.verdict=='No compatible'&&!confirm('El inspector dice que NO es compatible:\n'+f.apk.reasons.join('\n')+'\n\n¿Intentar instalar igual?'))return;api('/api/install',{name:f.name}).catch(e=>toast(e.message))};
-window.saveF=i=>api('/api/save',{name:S.files[i].name}).then(r=>toast('Guardado en Descargas/Encima')).catch(e=>toast(e.message));
-window.delF=i=>{if(confirm('¿Borrar '+S.files[i].name+'?'))api('/api/delete_file',{name:S.files[i].name}).then(files)};
-async function loadApps(){if(!S.st||!S.st.android)return;if(!S.apps){$('#alist').innerHTML='<div class="empty" style="grid-column:1/-1">Cargando apps…</div>';try{S.apps=(await api('/api/apps')).apps}catch(e){return toast(e.message)}}drawApps()}
-function drawApps(){const q=$('#aq').value.toLowerCase();$('#alist').innerHTML=(S.apps||[]).filter(a=>a.name.toLowerCase().includes(q)).map(a=>`<div class="ap" onclick="shareApp('${esc(a.package)}','${esc(a.name)}')">${av({id:a.package,name:a.name},50)}<b>${esc(a.name)}</b><span class="mut">${esc(a.version)} · ${sz(a.size)}</span></div>`).join('')}
-$('#aq').oninput=drawApps;
-window.shareApp=(pkg,name)=>{toast('Preparando '+name+'…');api('/api/apps/export',{package:pkg}).then(r=>{files();pickPeer('Enviar '+name+' a…',u=>sendFiles([r.file],u))}).catch(e=>toast(e.message))};
-function renderFpeers(){const ps=S.st?S.st.peers.filter(online):[];if(!S.peerSel&&ps[0])S.peerSel=pk(ps[0]);
- $('#fpeers').innerHTML=ps.length?ps.map(p=>`<div class="chip ${pk(p)==S.peerSel?'on':''}" onclick="S.peerSel='${esc(pk(p))}';renderFpeers()">${av(pav(p),30)}${esc(pname(p))}</div>`).join(''):'';
- if(!ps.length){$('#plist').innerHTML='<div class="empty"><b>🛰️</b>No hay vecinos conectados.</div>';return}
- api('/api/peerfiles',{peer:S.peerSel}).then(r=>{$('#plist').innerHTML=r.files.length?r.files.map(f=>`<div class="f"><div class="fi">${icon(f.name)}</div><div class="nm"><b>${esc(f.name)}</b><span class="mut">${sz(f.size)}</span></div><button class="btn sm" onclick="getF('${esc(S.peerSel)}','${esc(f.name)}')">Traer</button></div>`).join(''):'<div class="empty"><b>📭</b>Ese vecino no comparte nada.</div>'}).catch(()=>$('#plist').innerHTML='<div class="empty"><b>📡</b>Sin enlace con ese vecino.</div>')}
+window.openF=i=>api('/api/open',{name:S.files[i].name}).catch(e=>toast(e.message));
+window.saveF=i=>api('/api/save',{name:S.files[i].name}).then(()=>toast('Guardado en Descargas/Encima')).catch(e=>toast(e.message));
+window.delF=i=>{if(confirm('¿Borrar '+S.files[i].name+'?'))api('/api/delete_file',{name:S.files[i].name}).then(()=>files())};
+
+/* iconos de apps (se piden por tandas, sin frenar la lista) */
+async function loadIcons(pkgs,fetcher){const need=pkgs.filter(p=>!(p in S.icons)).slice(0,150);
+ for(let i=0;i<need.length;i+=15){try{const r=await fetcher(need.slice(i,i+15));Object.assign(S.icons,r.icons||{})}catch(e){break}
+  need.slice(i,i+15).forEach(p=>{const u=S.icons[p];if(u)$$('[data-ic="'+p+'"]').forEach(el=>{el.outerHTML=`<img class="aic" src="${u}">`})})}}
+const appIc=(p,name)=>S.icons[p]?`<img class="aic" src="${S.icons[p]}">`:`<div class="aic" data-ic="${esc(p)}" style="background:${COLORS[hash(p)%8]}">${esc((name||'?')[0].toUpperCase())}</div>`;
+async function loadMyApps(){if(!S.st||!S.st.android)return;if(!S.myApps){$('#alist').innerHTML='<div class="empty" style="grid-column:1/-1">Cargando apps…</div>';try{S.myApps=(await api('/api/apps',{})).apps}catch(e){return toast(e.message)}}drawMyApps();
+ loadIcons(S.myApps.map(a=>a.package),pk=>api('/api/appicons',{packages:pk}))}
+function drawMyApps(){const q=$('#aq').value.toLowerCase();$('#alist').innerHTML=(S.myApps||[]).filter(a=>a.name.toLowerCase().includes(q)).map(a=>`<div class="ap" onclick="shareApp('${esc(a.package)}','${esc(a.name)}')">${appIc(a.package,a.name).replace('class="aic"','class="aic" style="margin:0 auto 6px"')}<b>${esc(a.name)}</b><span class="mut">${esc(a.version)} · ${sz(a.size)}</span></div>`).join('')}
+$('#aq').oninput=drawMyApps;
+window.shareApp=(pkg,name)=>{toast('Preparando '+name+'…');api('/api/apps/export',{package:pkg}).then(r=>{files();pickPeers('Enviar '+name+' a…',p=>sendTo([r.file],p))}).catch(e=>toast(e.message))};
+
+/* lo que tiene el otro teléfono: apps (con compatibilidad) y archivos */
+function peerTab(){const ps=S.st?S.st.peers.filter(online):[];if((!S.peerSel||!ps.find(p=>pk(p)==S.peerSel))&&ps[0])S.peerSel=pk(ps[0]);
+ $('#fpeers').innerHTML=ps.map(p=>`<div class="chip ${pk(p)==S.peerSel?'on':''}" onclick="S.peerSel='${esc(pk(p))}';S.pApps=null;peerTab()">${av(pav(p),30)}${esc(pname(p))}</div>`).join('');
+ if(!ps.length){$('#palist').innerHTML=$('#plist').innerHTML='<div class="empty"><b>🛰️</b>No hay amigos conectados.<br>Crea un grupo o únete a uno.</div>';return}
+ if(S.pmode=='files')return peerFiles();peerApps()}
+async function peerFiles(){try{const r=await api('/api/peerfiles',{peer:S.peerSel});$('#plist').innerHTML=r.files.length?r.files.map(f=>`<div class="f"><div class="fi">${icon(f.name)}</div><div class="nm"><b>${esc(f.name)}</b><span class="mut">${sz(f.size)}</span></div><button class="btn sm" onclick="getF('${esc(S.peerSel)}','${esc(f.name)}')">Traer</button></div>`).join(''):'<div class="empty"><b>📭</b>Ese amigo no comparte archivos.</div>'}catch(e){$('#plist').innerHTML='<div class="empty"><b>📡</b>Sin enlace con ese amigo.</div>'}}
+async function peerApps(){const key=S.peerSel;if(!S.pApps||S.pApps.key!=key){$('#palist').innerHTML='<div class="empty"><b>⏳</b>Mirando sus apps…</div>';
+  try{S.pApps={key,apps:(await api('/api/peerapps',{peer:key})).apps}}catch(e){$('#palist').innerHTML=`<div class="empty"><b>🙈</b>${esc(e.message)}</div>`;return}}
+ drawPeerApps();loadIcons(S.pApps.apps.map(a=>a.package),pk=>api('/api/peericons',{peer:key,packages:pk}))}
+function drawPeerApps(){if(!S.pApps)return;const q=$('#paq').value.toLowerCase(),rank={Compatible:0,Actualizar:1,'No compatible':2};
+ let list=S.pApps.apps.filter(a=>a.name.toLowerCase().includes(q));if(S.onlyOk)list=list.filter(a=>a.verdict!='No compatible');
+ list.sort((a,b)=>(rank[a.verdict]-rank[b.verdict])||a.name.localeCompare(b.name));
+ const hidden=S.pApps.apps.length-S.pApps.apps.filter(a=>a.verdict!='No compatible').length;
+ $('#ponly').classList.toggle('on',S.onlyOk);$('#ponly').textContent=S.onlyOk?`Solo las que sirven en mi teléfono${hidden?' ('+hidden+' ocultas)':''}`:'Mostrando todas';
+ $('#palist').innerHTML=list.length?list.map(a=>{const bad=a.verdict=='No compatible',lab=a.same?'Ya la tienes':a.verdict,cls=a.same?'Ya':a.verdict.split(' ')[0];
+  return `<div class="f ${bad?'dim':''}">${appIc(a.package,a.name)}<div class="nm"><b>${esc(a.name)}</b><span class="mut">${esc(a.version)} · ${sz(a.size)}${a.splits?' · '+(a.splits+1)+' piezas':''}</span></div><span class="pill ${cls}" onclick="appWhy('${esc(a.package)}')">${esc(lab)}</span>${bad||a.same?'':`<button class="btn sm" onclick="getApp('${esc(a.package)}')">Traer</button>`}</div>`}).join(''):'<div class="empty"><b>🙌</b>No hay apps que mostrar.</div>'}
+$('#paq').oninput=drawPeerApps;$('#ponly').onclick=()=>{S.onlyOk=!S.onlyOk;drawPeerApps()};
+window.appWhy=pkg=>{const a=S.pApps.apps.find(x=>x.package==pkg);if(!a)return;sheet(`<div class="row">${appIc(a.package,a.name)}<div><h2>${esc(a.name)}</h2><span class="mut">${esc(a.version)} · ${sz(a.size)}</span></div></div>
+ <p style="margin:12px 0 6px"><span class="pill ${a.same?'Ya':a.verdict.split(' ')[0]}">${esc(a.same?'Ya la tienes':a.verdict)}</span></p><p>${a.reasons.map(esc).join('<br>')||'Sirve en tu teléfono.'}</p>
+ ${a.verdict=='No compatible'||a.same?'':`<button class="btn w" style="margin-top:14px" onclick="closeSheet();getApp('${esc(a.package)}')">Traer a mi teléfono</button>`}`)};
+window.getApp=async pkg=>{try{await api('/api/fetchapp',{peer:S.peerSel,package:pkg});toast('Descargando…');go('home');trPoll(true)}catch(e){toast(e.message)}};
 window.getF=async(p,n)=>{try{await api('/api/fetch',{peer:p,name:n});toast('Descargando…');trPoll(true);go('home')}catch(e){toast(e.message)}};
 
-/* ---- chat ---- */
-function contacts(){const m={};Object.entries(S.prof).forEach(([k,v])=>{if(k!=ME())m[k]={id:k,...v}});S.inbox.filter(x=>!x.mine).forEach(x=>{if(!m[x.from]){const [e,c]=(x.av||'').split('|');m[x.from]={id:x.from,name:x.fname||x.from,emoji:e,color:c}}});return Object.values(m)}
-function renderRcp(){const cs=contacts();$('#rcp').innerHTML=`<div class="chip ${S.to=='*'?'on':''}" onclick="S.to='*';renderRcp()"><div class="av" style="width:30px;height:30px;background:#fff2;font-size:15px">📢</div>Todos</div>`+cs.map(c=>`<div class="chip ${S.to==c.id?'on':''}" onclick="S.to='${esc(c.id)}';renderRcp()">${av(c,30)}${esc(c.name||c.id)}</div>`).join('')}
-async function inbox(){const r=await api('/api/inbox').catch(()=>null);if(!r)return;S.inbox=r.msgs;S.prof=r.profiles;const box=$('#msgs'),sc=$('main');
- const near=sc.scrollHeight-sc.scrollTop-sc.clientHeight<160;const mep={...(S.st?S.st.profile:{}),id:ME()};
- if(r.msgs.length)box.innerHTML=r.msgs.map(m=>{const p=m.mine?mep:(S.prof[m.from]?{...S.prof[m.from],id:m.from}:{id:m.from,name:m.fname,emoji:(m.av||'').split('|')[0],color:(m.av||'').split('|')[1]});
-  return `<div class="m ${m.mine?'me':''}">${av(p,34)}<div><div class="bub">${esc(m.text)}</div><div class="meta">${m.e2e?'🔒 ':''}${m.mine?'para '+(m.to=='*'?'todos':esc((S.prof[m.to]||{}).name||m.to)):esc(m.fname||m.from)} · ${ago(m.age)}${m.hops?` · <span class="hop">↪ ${m.hops} salto${m.hops>1?'s':''}</span>`:''}</div></div></div>`}).join('');
- renderRcp();if(near)sc.scrollTop=1e9}
-$('#send').onclick=async()=>{const t=$('#txt').value.trim();if(!t)return;try{await api('/api/send',{to:S.to,text:t});$('#txt').value='';inbox();toast('En cola · saldrá con el próximo vecino')}catch(e){toast(e.message)}};
+/* ---- chat: todos, privado y grupos ---- */
+async function loadChats(){try{const r=await api('/api/chats',{});S.chats=r.chats;S.contacts=r.contacts;drawChats()}catch(e){}}
+function drawChats(){$('#convs').innerHTML=S.chats.map(c=>{const l=c.last;const p={id:c.key,name:c.title,emoji:c.emoji,color:c.color,photo:c.photo};
+ const sub=l?(l.mine?'Tú: ':(c.type!='dm'&&l.from?l.from+': ':''))+l.text:(c.type=='all'?'Mensajes para todos los que estén cerca':c.type=='group'?c.count+' personas · sin mensajes':'Toca para escribir');
+ return `<div class="conv" onclick="openChat('${esc(c.key)}')">${av(p,50)}<div class="nm"><b>${esc(c.title)}</b><span>${c.type=='all'?'📢 ':c.type=='dm'?'🔒 ':'👥 🔒 '}${esc(sub)}</span></div>${c.unread?`<span class="badge">${c.unread}</span>`:''}</div>`}).join('')}
+async function openChat(key){S.chatKey=key;$('#c-top').hidden=true;$('#c-list').hidden=true;$('#c-voz').hidden=true;$('#c-view').hidden=false;await loadChat(true)}
+function closeChat(){S.chatKey=null;$('#c-top').hidden=false;$('#c-view').hidden=true;$('#c-list').hidden=false;$('#cseg button')&&loadChats()}
+$('#cback').onclick=closeChat;
+async function loadChat(force){const key=S.chatKey;if(!key)return;let c;try{c=await api('/api/chat',{key})}catch(e){toast(e.message);return closeChat()}
+ if(S.chatKey!=key)return;S.chat=c;const p={id:key,name:c.title,emoji:c.emoji,color:c.color,photo:c.photo};
+ $('#chav').innerHTML=av(p,40);$('#chtt').innerHTML=`<b>${esc(c.title)}</b><div class="mut">${c.type=='all'?'📢 Público · lo ve cualquiera cerca':c.type=='group'?'👥 Grupo · '+c.count+' personas · 🔒 cifrado':'🔒 Privado · cifrado de extremo a extremo'}</div>`;
+ const sc=$('main'),near=sc.scrollHeight-sc.scrollTop-sc.clientHeight<200||force;
+ $('#msgs').innerHTML=c.msgs.length?c.msgs.map(m=>{const who=m.mine?null:(S.contacts[m.from]||{name:m.fname,color:(m.av||'').split('|')[1],emoji:(m.av||'').split('|')[0]});
+  const pp=m.mine&&S.st?{...S.st.profile,id:ME()}:{id:m.from,name:who&&who.name,emoji:who&&who.emoji,color:who&&who.color,photo:who&&who.photo};
+  return `<div class="m ${m.mine?'me':''}">${av(pp,32)}<div><div class="bub">${!m.mine&&c.type!='dm'?`<div class="who" style="color:${(pp.color||'#ffd23f')}">${esc(pp.name||m.fname||'')}</div>`:''}${esc(m.text)}</div><div class="meta">${ago(m.age)}${m.hops?` · <span class="hop">↪ ${m.hops} salto${m.hops>1?'s':''}</span>`:''}</div></div></div>`}).join(''):'<div class="empty"><b>💬</b>Escribe el primer mensaje.</div>';
+ if(c.type=='dm'&&c.ready===false){$('#txt').placeholder='Aún no tengo su clave: espera a que se conecte';$('#txt').disabled=true}else{$('#txt').placeholder='Escribe un mensaje…';$('#txt').disabled=false}
+ if(c.msgs.length&&Json_unread(c))api('/api/chat/read',{key}).then(status);if(near)sc.scrollTop=1e9}
+const Json_unread=c=>true;
+$('#send').onclick=async()=>{const t=$('#txt').value.trim();if(!t||!S.chatKey)return;try{await api('/api/send',{to:S.chatKey,text:t});$('#txt').value='';loadChat(true)}catch(e){toast(e.message)}};
 $('#txt').onkeydown=e=>e.key=='Enter'&&$('#send').click();
+$('#cmore').onclick=()=>{const c=S.chat;if(!c)return;
+ if(c.type=='group')sheet(`<h2>${esc(c.title)}</h2><p class="mut">${c.members.length} personas · mensajes cifrados</p><div style="margin:8px 0">${c.members.map(m=>`<div class="f">${av(m,40)}<div class="nm"><b>${esc(m.name)}</b></div></div>`).join('')}</div><button class="btn r w" onclick="leaveGroup()">Salir del grupo</button>`);
+ else sheet(`<h2>${esc(c.title)}</h2><p class="mut" style="margin-top:6px">${c.type=='all'?'Este chat es público: lo ve cualquier persona cercana. Para hablar en privado abre una conversación con alguien o crea un grupo.':'Los mensajes privados van cifrados de extremo a extremo: ni quien los retransmite puede leerlos.'}</p>`)};
+window.leaveGroup=async()=>{await api('/api/group/leave',{gid:S.chatKey.slice(2)});closeSheet();closeChat()};
+$('#newchat').onclick=()=>{const cs=Object.entries(S.contacts).filter(([k,v])=>v.ready).map(([k,v])=>({id:k,...v}));
+ sheet(`<h2>Nuevo chat</h2><button class="btn w" style="margin:10px 0" onclick="newGroup()">👥 Crear un grupo</button><h3>O escribirle a…</h3><div style="margin-top:6px">${cs.length?cs.map(c=>`<div class="f" onclick="closeSheet();openChat('${esc(c.id)}')">${av(c,44)}<div class="nm"><b>${esc(c.name||c.id)}</b><span class="mut">${esc(c.status||'')}</span></div><span>›</span></div>`).join(''):'<div class="empty"><b>🛰️</b>Todavía no conozco a nadie.<br>Cuando un amigo se conecte, aparecerá aquí.</div>'}</div>`)};
+window.newGroup=()=>{const cs=Object.entries(S.contacts).filter(([k,v])=>v.ready).map(([k,v])=>({id:k,...v}));const sel=new Set();
+ const draw=()=>{const nm=$('#gn')?$('#gn').value:'';sheet(`<h2>Nuevo grupo</h2><input id="gn" maxlength="30" placeholder="Nombre del grupo (ej. Obra, Familia)" value="${esc(nm)}" style="margin:10px 0"><h3>Elige a los integrantes (hasta 9)</h3>
+  <div style="margin-top:6px">${cs.length?cs.map(c=>`<div class="f" onclick="window._gt('${esc(c.id)}')">${av(c,44)}<div class="nm"><b>${esc(c.name||c.id)}</b></div><div class="ck ${sel.has(c.id)?'on':''}">${sel.has(c.id)?'✓':''}</div></div>`).join(''):'<div class="empty"><b>🛰️</b>Aún no conozco a nadie.</div>'}</div>
+  <button class="btn w" style="margin-top:12px" ${sel.size?'':'disabled'} onclick="window._gc()">Crear grupo${sel.size?' con '+sel.size:''}</button>`)};
+ window._gt=id=>{sel.has(id)?sel.delete(id):sel.add(id);draw()};
+ window._gc=async()=>{try{const r=await api('/api/group/create',{name:$('#gn').value,members:[...sel]});closeSheet();openChat(r.key)}catch(e){toast(e.message)}};draw()};
+function chatTick(){if(S.chatKey)loadChat();else if(!$('#c-list').hidden)loadChats()}
 
-/* ---- red / yo ---- */
+/* ---- yo / red ---- */
 function net(s){const me=s.profile;
  $('#mecard').innerHTML=`<div class="row">${av({...me,id:s.node},64)}<div class="grow"><h2>${esc(me.name)}</h2><div class="mut">${esc(me.status||'Sin estado')}</div><div class="mut">ID ${esc(s.node)}</div></div><button class="btn s sm" onclick="profileSheet(false)">Editar</button></div>`;
  $('#acc').classList.toggle('on',s.accept);
- $('#peers').innerHTML=s.peers.length?s.peers.map(p=>`<div class="f"><span class="dot ${online(p)?'on':''}"></span>${av(pav(p),38)}<div class="nm"><b>${esc(pname(p))}</b><span class="mut">${esc(p.host)}:${p.port}</span></div><button class="btn s sm" onclick="delPeer('${esc(pk(p))}')">✕</button></div>`).join(''):'<div class="empty"><b>🛰️</b>Sin vecinos.</div>';
+ $('#peers').innerHTML=s.peers.length?s.peers.map(p=>`<div class="f"><span class="dot ${online(p)?'on':''}"></span>${av(pav(p),38)}<div class="nm"><b>${esc(pname(p))}</b><span class="mut">${esc(p.host)}:${p.port}${p.proto&&p.proto!=2?' · versión vieja':''}</span></div><button class="btn s sm" onclick="delPeer('${esc(pk(p))}')">✕</button></div>`).join(''):'<div class="empty"><b>🛰️</b>Sin vecinos.</div>';
  const opts=s.peers.map(p=>`<option value="${esc(pk(p))}">${esc(pname(p))}</option>`).join(''),h=$('#chost').value;$('#chost').innerHTML='<option value="">Sala en este teléfono</option>'+opts;$('#chost').value=h;
  $('#about').textContent='Encima v'+s.version+' · nativa · cifrada · sin anuncios · '+(s.device.abis||[]).join('/')+' · SDK '+s.device.sdk}
-async function addPeer(u){u=u.trim();if(!u)return;await api('/api/peers',{url:u});status();toast('Vecino añadido');api('/api/sync',{}).then(status)}
+window.addPeer=async u=>{u=(u||'').trim();if(!u)return;try{await api('/api/peers',{url:u});status();toast('Buscando a ese dispositivo…');api('/api/sync',{}).then(()=>setTimeout(status,1500))}catch(e){toast(e.message)}};
 $('#padd').onclick=()=>{addPeer($('#purl').value);$('#purl').value=''};
-$('#padd2').onclick=()=>sheet(`<h2>Añadir vecino</h2><p class="mut" style="margin:6px 0 12px">Escribe la dirección que le sale en "Recibir".</p><input id="pu" placeholder="192.168.43.1:8080"><button class="btn" style="width:100%;margin-top:12px" onclick="addPeer($('#pu').value);closeSheet()">Añadir</button>`);
 window.delPeer=async k=>{await api('/api/peers/del',{key:k});status()};
-$('#sy').onclick=async()=>{toast('Sincronizando…');await api('/api/sync',{}).catch(()=>0);status();inbox()};
+$('#sy').onclick=async()=>{toast('Sincronizando…');await api('/api/sync',{}).catch(()=>0);setTimeout(()=>{status();chatTick()},1500)};
+$('#acc').onclick=async()=>{const on=!$('#acc').classList.contains('on');await api('/api/accept',{on});$('#acc').classList.toggle('on',on);toast(on?'Recepción encendida':'Recepción apagada')};
 $('#exp').onclick=async()=>{try{const r=await api('/api/backup',{});await api('/api/save',{name:r.file});toast('Respaldo en Descargas/Encima')}catch(e){toast(e.message)}};
-$('#imp').onclick=async()=>{const n=(await pickNative()).filter(x=>x.endsWith('.json'));if(!n.length)return toast('Elige el archivo encima-respaldo.json');try{const r=await api('/api/restore',{name:n[0]});toast(r.added+' mensajes importados');inbox();files()}catch(e){toast(e.message)}};
+$('#imp').onclick=async()=>{const n=(await pickNative()).filter(x=>x.endsWith('.json'));if(!n.length)return toast('Elige el archivo encima-respaldo.json');try{const r=await api('/api/restore',{name:n[0]});toast(r.added+' mensajes importados');files();loadChats()}catch(e){toast(e.message)}};
 
 /* ---- voz (WebRTC en malla; señalización por el nodo elegido) ---- */
 let call=null;
@@ -528,7 +418,7 @@ async function cpoll(){
 $('#cjoin').onclick=async()=>{
  if(call){clearInterval(call.timer);api('/api/call/leave',{host:call.host,room:call.room}).catch(()=>0);call.stream.getTracks().forEach(t=>t.stop());Object.values(call.pcs).forEach(p=>p.close());call=null;
   $('#audios').innerHTML='';$('#cpeers').innerHTML='';$('#cstat').textContent='Sin llamada.';$('#cjoin').textContent='🎙️ Entrar a la llamada';$('#cjoin').className='btn';return}
- if(!navigator.mediaDevices)return toast('El micrófono requiere abrir Encima en localhost');
+ if(!navigator.mediaDevices)return toast('El micrófono no está disponible');
  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});
   call={host:$('#chost').value,room:$('#room').value||'la-esquina',stream,pcs:{},since:0,fails:0,down:false};
   await api('/api/call/join',{host:call.host,room:call.room,name:S.st.profile.name});
@@ -539,7 +429,7 @@ $('#cjoin').onclick=async()=>{
 const TN={msg:'Llega un mensaje',file:'Llega un archivo',apk:'Llega un APK',peer:'Un vecino conecta o cae',hook:'Llega un aviso de un vecino',timer:'Cada cierto tiempo'};
 const AN={send:'Enviar un mensaje',notify:'Notificación en el teléfono',vibrate:'Vibrar',hook:'Avisar a un vecino'};
 const TF={msg:[['from','De (ID; vacío = cualquiera)'],['contains','Contiene (opcional)']],file:[['ext','Extensión, ej. .pdf (vacío = todas)']],apk:[['verdict','Compatible / Actualizar / No compatible (vacío = todos)']],peer:[['state','up o down (vacío = ambos)']],hook:[['name','Nombre del aviso']],timer:[['every','Cada cuántos segundos (mín. 10)']]};
-const AF={send:[['to','Para: ID, {from} o *'],['text','Texto']],notify:[['title','Título'],['text','Texto']],vibrate:[],hook:[['peer','Vecino (URL) o all'],['name','Nombre del aviso'],['text','Contenido']]};
+const AF={send:[['to','Para: ID, {from} o *'],['text','Texto']],notify:[['title','Título'],['text','Texto']],vibrate:[],hook:[['peer','Vecino (ID) o all'],['name','Nombre del aviso'],['text','Contenido']]};
 const opts=o=>Object.entries(o).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 const fld=(box,spec)=>$(box).innerHTML=spec.map(([k,p])=>`<input data-k="${k}" placeholder="${esc(p)}">`).join('');
 const grab=box=>Object.fromEntries($$(box+' input').map(i=>[i.dataset.k,i.value.trim()]));
@@ -555,114 +445,13 @@ window.addPre=async i=>{try{await api('/api/rules/save',PRE[i]);toast('Jugada cr
 $('#radd').onclick=async()=>{try{await api('/api/rules/save',{name:$('#rname').value||'Jugada',trigger:{type:$('#rtr').value,...grab('#rtf')},actions:[{type:$('#rac').value,...grab('#raf')}]});
  $('#rname').value='';$$('#rtf input,#raf input').forEach(i=>i.value='');toast('Jugada guardada');rules()}catch(e){toast(e.message)}};
 const desc=r=>{const t=r.trigger;return esc(TN[t.type])+(t.contains?` con “${esc(t.contains)}”`:'')+(t.ext?' '+esc(t.ext):'')+(t.every?` (${t.every}s)`:'')+' → '+r.actions.map(a=>esc(AN[a.type])).join(' + ')};
-async function rules(){try{const r=await api('/api/rules');
+async function rules(){try{const r=await api('/api/rules',{});
  $('#rlist').innerHTML=r.rules.length?r.rules.map(x=>`<div class="card"><div class="row"><b class="grow">${esc(x.name)}</b><span class="mut">${x.runs} ejec.</span></div><p class="mut" style="margin:4px 0 10px">${desc(x)}</p>
   <div class="row"><button class="btn sm ${x.enabled?'':'s'}" onclick="rTog(${x.id},${!x.enabled})">${x.enabled?'Activa':'Pausada'}</button><button class="btn s sm" onclick="rTest(${x.id})">Probar</button><button class="btn s sm" onclick="rDel(${x.id})">✕</button></div></div>`).join(''):'<div class="empty"><b>⚡</b>Sin jugadas.<br>Toca una rápida o arma la tuya.</div>';
  $('#rlog').innerHTML=r.log.length?r.log.slice(0,12).map(l=>`<div class="f"><span class="dot ${l.ok?'on':''}"></span><div class="nm"><b>${esc(l.name)}</b><span class="mut" style="white-space:normal">${esc(l.info)}</span></div><span class="mut">${ago(Math.max(0,Date.now()/1e3-l.at))}</span></div>`).join(''):'<div class="empty">Aún no ha corrido nada.</div>'}catch(e){}}
 window.rTog=async(i,e)=>{await api('/api/rules/toggle',{id:i,enabled:e});rules()};window.rDel=async i=>{await api('/api/rules/del',{id:i});rules()};
 window.rTest=async i=>{const r=await api('/api/rules/test',{id:i});toast(r.ok?'Funcionó: '+r.info:'Falló: '+r.info);rules()};
 
-status();inbox();trPoll();setInterval(status,4000);setInterval(()=>S.tab=='chat'&&inbox(),3000);setInterval(()=>S.tab=='rules'&&rules(),5000);
-</script>
-<div id="encima-quick-bar" style="position:fixed;bottom:10px;right:10px;z-index:9999;display:flex;flex-direction:column;gap:6px;align-items:flex-end;font-family:sans-serif">
-  
-  <div id="encima-panel" style="display:none;width:300px;max-height:70vh;overflow:auto;background:#131722;color:#fff;border:1px solid #2b3245;border-radius:12px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.6);font-size:13px">
-    <div style="font-weight:bold;margin-bottom:6px">📡 Zona Wi-Fi Local (Sin Internet)</div>
-    <div style="display:flex;gap:6px;margin-bottom:6px">
-      <button onclick="encimaStartHs()" style="flex:1;background:#16a34a;color:#fff;border:none;border-radius:8px;padding:7px;font-weight:bold">Crear Señal</button>
-      <button onclick="encimaStopHs()" style="background:#dc2626;color:#fff;border:none;border-radius:8px;padding:7px">Apagar</button>
-    </div>
-
-
-    <div id="hs-info" style="background:#0b0d12;padding:8px;border-radius:8px;margin-bottom:10px;word-break:break-all;color:#93c5fd">Apagada</div>
-    <div style="font-weight:bold;margin-bottom:6px">📱 APKs del Otro Dispositivo</div>
-    <div style="display:flex;gap:6px;margin-bottom:8px">
-      <select id="peer-sel" style="flex:1;background:#0b0d12;color:#fff;border:1px solid #2b3245;border-radius:8px;padding:6px"></select>
-      <button onclick="encimaLoadPeerApps()" style="background:#2563eb;color:#fff;border:none;border-radius:8px;padding:6px 10px">Ver</button>
-    </div>
-    <div id="peer-apps-list" style="display:flex;flex-direction:column;gap:6px"></div>
-  </div>
-</div>
-<script>
-function encimaRpc(path, body) {
-  return new Promise((res) => {
-    if (!window.EncimaApi) return res({error: 'Sin puente nativo'});
-    window.__cbs = window.__cbs || {};
-    const prevR = window.__r;
-    window.__r = function(id, data) {
-      if (window.__cbs[id]) { const fn = window.__cbs[id]; delete window.__cbs[id]; fn(data); }
-      else if (prevR) prevR(id, data);
-    };
-    const id = Math.floor(Math.random() * 1e8) + 1;
-    window.__cbs[id] = res;
-    window.EncimaApi.call(path, JSON.stringify(body || {}), id);
-  });
-}
-function encimaTogglePanel() {
-  const p = document.getElementById('encima-panel');
-  p.style.display = p.style.display === 'none' ? 'block' : 'none';
-  if (p.style.display === 'block') encimaRefreshPanel();
-}
-async function encimaRefreshPanel() {
-  const hs = await encimaRpc('/api/hotspot/status', {});
-  const box = document.getElementById('hs-info');
-  if (hs && hs.active) box.innerHTML = '<b>Red:</b> ' + (hs.ssid || 'Iniciando...') + '<br><b>Clave:</b> ' + (hs.pass || '...');
-  else if (hs && hs.error) box.textContent = hs.error;
-  else box.textContent = 'Apagada (enciende GPS y pulsa Crear Señal)';
-  const st = await encimaRpc('/api/status', {});
-  const sel = document.getElementById('peer-sel');
-  const cur = sel.value;
-  sel.innerHTML = '';
-  (st.peers || []).forEach(p => {
-    const key = p.id || (p.host + ':' + p.port);
-    const opt = document.createElement('option');
-    opt.value = key;
-    opt.textContent = (p.name || p.host) + (p.online ? ' (En línea)' : '');
-    sel.appendChild(opt);
-  });
-  if (cur) sel.value = cur;
-}
-async function encimaStartHs() {
-  document.getElementById('hs-info').textContent = 'Creando señal...';
-  const r = await encimaRpc('/api/hotspot/start', {});
-  if (r && r.error) document.getElementById('hs-info').textContent = r.error;
-  setTimeout(encimaRefreshPanel, 1500);
-}
-async function encimaStopHs() {
-  await encimaRpc('/api/hotspot/stop', {});
-  encimaRefreshPanel();
-}
-async function encimaLoadPeerApps() {
-  const peer = document.getElementById('peer-sel').value;
-  const list = document.getElementById('peer-apps-list');
-  if (!peer) { list.textContent = 'No hay dispositivos conectados todavía.'; return; }
-  list.textContent = 'Cargando APKs del otro equipo...';
-  const r = await encimaRpc('/api/peerapps', {peer});
-  if (r.error) { list.textContent = 'Error: ' + r.error; return; }
-  const apps = r.apps || [];
-  if (!apps.length) { list.textContent = 'No se encontraron APKs en ese equipo.'; return; }
-  list.innerHTML = '';
-  apps.forEach(a => {
-    const row = document.createElement('div');
-    row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;background:#0b0d12;padding:6px 8px;border-radius:8px;gap:6px';
-    const mb = ((a.size || 0) / 1048576).toFixed(1);
-    row.innerHTML = '<div style="overflow:hidden"><div style="font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + a.name + '</div><div style="font-size:11px;color:#9ca3af">' + mb + ' MB</div></div>';
-    const btn = document.createElement('button');
-    btn.textContent = 'Traer';
-    btn.style.cssText = 'background:#16a34a;color:#fff;border:none;border-radius:6px;padding:5px 9px;font-weight:bold';
-    btn.onclick = async () => {
-      btn.disabled = true; btn.textContent = 'Bajando...';
-      const f = await encimaRpc('/api/peer_fetch_app', {peer, package: a.package});
-      btn.textContent = f.error ? 'Error' : 'Listo';
-      if (f.error) alert(f.error);
-    };
-    row.appendChild(btn);
-    list.appendChild(row);
-  });
-}
-</script>
-
-
-
-
-</body></html>
+status();trPoll();loadChats();homeData();setInterval(status,4000);
+setInterval(()=>{if(S.tab=='chat')chatTick();if(S.tab=='rules')rules();if(S.tab=='home')homeData()},3500);
+</script></body></html>

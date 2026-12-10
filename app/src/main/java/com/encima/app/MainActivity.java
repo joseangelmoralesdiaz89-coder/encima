@@ -2,6 +2,7 @@ package com.encima.app;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
@@ -12,6 +13,8 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.OpenableColumns;
+import android.provider.Settings;
+import android.webkit.MimeTypeMap;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
@@ -41,11 +44,9 @@ import java.util.concurrent.Executors;
  * y habla con el nodo por un puente nativo. No hay servidor HTTP local ni permisos innecesarios.
  */
 public class MainActivity extends Activity {
-    private static final int REQ_PICK = 1, REQ_MIC = 2, REQ_NOTIF = 3, REQ_STORAGE = 4, REQ_PHOTO = 5, REQ_NET = 6;
-    private android.net.wifi.WifiManager.LocalOnlyHotspotReservation hotspotRes;
-    private String hotspotSsid = "";
-    private String hotspotPass = "";
-    private String hotspotErr = "";
+    private static final int REQ_PICK = 1, REQ_MIC = 2, REQ_NOTIF = 3, REQ_STORAGE = 4, REQ_PHOTO = 5, REQ_HOTSPOT = 6;
+    static volatile boolean visible = false;
+    private int hotspotCb = 0;
     private static final String ORIGIN = "encima.app";
 
     private WebView web;
@@ -139,7 +140,6 @@ public class MainActivity extends Activity {
         Intent svc = new Intent(this, NodeService.class);
         if (Build.VERSION.SDK_INT >= 26) startForegroundService(svc);
         else startService(svc);
-        requestNetPermissionsIfNeeded();
         load();
     }
 
@@ -163,6 +163,18 @@ public class MainActivity extends Activity {
                 }
             }, 250);
         }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        visible = true;
+    }
+
+    @Override
+    protected void onPause() {
+        visible = false;
+        super.onPause();
     }
 
     // ---------------- puente JS <-> nodo ----------------
@@ -198,21 +210,6 @@ public class MainActivity extends Activity {
                     }
                     try {
                         switch (path) {
-                            case "/api/hotspot/status": {
-                                boolean act = hotspotRes != null;
-                                String body = "{\"ok\":" + true + ",\"active\":" + act
-                                    + ",\"ssid\":\"" + (hotspotSsid == null ? "" : hotspotSsid) + "\""
-                                    + ",\"pass\":\"" + (hotspotPass == null ? "" : hotspotPass) + "\""
-                                    + ",\"error\":\"" + (hotspotErr == null ? "" : hotspotErr) + "\"}";
-                                reply(cb, body);
-                                break;
-                            }
-                            case "/api/hotspot/start":
-                                reply(cb, startLocalHotspot());
-                                return;
-                            case "/api/hotspot/stop":
-                                reply(cb, stopLocalHotspot());
-                                return;
                             case "/api/pick":
                                 pick(cb);
                                 return;
@@ -224,6 +221,19 @@ public class MainActivity extends Activity {
                             }
                             case "/api/save":
                                 save(cb, c.files.fileOf(Json.s(Json.obj(body), "name")));
+                                return;
+                            case "/api/open":
+                                openFile(cb, c.files.fileOf(Json.s(Json.obj(body), "name")));
+                                return;
+                            case "/api/group_start":
+                                startGroup(cb);
+                                return;
+                            case "/api/group_stop":
+                                GroupHotspot.stop();
+                                reply(cb, "{\"ok\":true}");
+                                return;
+                            case "/api/open_settings":
+                                openSettings(cb, Json.s(Json.obj(body), "what"));
                                 return;
                             default:
                                 reply(cb, c.api.handle(path, body));
@@ -302,6 +312,77 @@ public class MainActivity extends Activity {
         return p == null ? "archivo" : p;
     }
 
+    // ---------------- abrir con otra app ----------------
+    private void openFile(final int cb, final File f) {
+        ui.post(new Runnable() {
+            @Override
+            public void run() {
+                String n = f.getName();
+                int i = n.lastIndexOf('.');
+                String mime = i < 0 ? null : MimeTypeMap.getSingleton().getMimeTypeFromExtension(n.substring(i + 1).toLowerCase());
+                Intent v = new Intent(Intent.ACTION_VIEW);
+                v.setDataAndType(Uri.parse("content://" + getPackageName() + ".files/" + Uri.encode(n)), mime == null ? "*/*" : mime);
+                v.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                try {
+                    startActivity(v);
+                    reply(cb, "{\"ok\":true}");
+                } catch (ActivityNotFoundException e) {
+                    reply(cb, "{\"error\":\"No hay una app para abrir este archivo\"}");
+                }
+            }
+        });
+    }
+
+    // ---------------- crear grupo (zona Wi-Fi local) ----------------
+    private void startGroup(final int cb) {
+        final String perm = Build.VERSION.SDK_INT >= 33 ? Manifest.permission.NEARBY_WIFI_DEVICES : Manifest.permission.ACCESS_FINE_LOCATION;
+        if (Build.VERSION.SDK_INT >= 26 && checkSelfPermission(perm) != PackageManager.PERMISSION_GRANTED) {
+            hotspotCb = cb;
+            ui.post(new Runnable() {
+                @Override
+                public void run() {
+                    requestPermissions(new String[]{perm}, REQ_HOTSPOT);
+                }
+            });
+            return;
+        }
+        launchHotspot(cb);
+    }
+
+    private void launchHotspot(final int cb) {
+        ui.post(new Runnable() {
+            @Override
+            public void run() {
+                GroupHotspot.start(MainActivity.this, new GroupHotspot.Done() {
+                    @Override
+                    public void onResult(boolean ok, String ssid, String pass, String message) {
+                        reply(cb, Json.str(Json.of("ok", ok, "ssid", ssid, "pass", pass, "message", message)));
+                    }
+                });
+            }
+        });
+    }
+
+    private void openSettings(final int cb, final String what) {
+        ui.post(new Runnable() {
+            @Override
+            public void run() {
+                Intent i = new Intent("hotspot".equals(what) ? "android.settings.TETHER_SETTINGS" : Settings.ACTION_WIFI_SETTINGS);
+                try {
+                    startActivity(i);
+                } catch (ActivityNotFoundException e) {
+                    try {
+                        startActivity(new Intent(Settings.ACTION_WIRELESS_SETTINGS));
+                    } catch (ActivityNotFoundException e2) {
+                        reply(cb, "{\"error\":\"no pude abrir los ajustes\"}");
+                        return;
+                    }
+                }
+                reply(cb, "{\"ok\":true}");
+            }
+        });
+    }
+
     // ---------------- guardar en Descargas ----------------
     private void save(final int cb, final File f) {
         final Runnable go = new Runnable() {
@@ -333,6 +414,11 @@ public class MainActivity extends Activity {
             if (ok) pendingPerm.grant(pendingPerm.getResources());
             else pendingPerm.deny();
             pendingPerm = null;
+        } else if (rc == REQ_HOTSPOT && hotspotCb != 0) {
+            int cb = hotspotCb;
+            hotspotCb = 0;
+            if (ok) launchHotspot(cb);
+            else reply(cb, "{\"ok\":false,\"message\":\"Sin el permiso de Wi-Fi cercano no puedo crear el grupo. Puedes encender la zona Wi-Fi desde Ajustes.\"}");
         } else if (rc == REQ_STORAGE && afterStorage != null) {
             final Runnable r = afterStorage;
             afterStorage = null;
@@ -344,79 +430,5 @@ public class MainActivity extends Activity {
     @Override
     public void onBackPressed() {
         moveTaskToBack(true);       // el nodo sigue vivo en segundo plano
-    }
-
-    private void requestNetPermissionsIfNeeded() {
-        List<String> need = new ArrayList<>();
-        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            need.add(Manifest.permission.ACCESS_FINE_LOCATION);
-        }
-        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.NEARBY_WIFI_DEVICES) != PackageManager.PERMISSION_GRANTED) {
-            need.add(Manifest.permission.NEARBY_WIFI_DEVICES);
-        }
-        if (!need.isEmpty()) {
-            requestPermissions(need.toArray(new String[0]), REQ_NET);
-        }
-    }
-
-    public String startLocalHotspot() {
-        if (Build.VERSION.SDK_INT < 26) {
-            return Json.str(Json.of("ok", false, "error", "Requiere Android 8+"));
-        }
-        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            requestNetPermissionsIfNeeded();
-            return Json.str(Json.of("ok", false, "error", "Concede permiso de ubicación y enciende el GPS"));
-        }
-        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.NEARBY_WIFI_DEVICES) != PackageManager.PERMISSION_GRANTED) {
-            requestNetPermissionsIfNeeded();
-            return Json.str(Json.of("ok", false, "error", "Concede permiso de dispositivos cercanos"));
-        }
-        android.net.wifi.WifiManager wm = (android.net.wifi.WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
-        if (wm == null) {
-            return Json.str(Json.of("ok", false, "error", "Sin WifiManager"));
-        }
-        if (hotspotRes != null) {
-            return Json.str(Json.of("ok", true, "active", true, "ssid", hotspotSsid, "pass", hotspotPass));
-        }
-        hotspotErr = "";
-        try {
-            wm.startLocalOnlyHotspot(new android.net.wifi.WifiManager.LocalOnlyHotspotCallback() {
-                @Override
-                public void onStarted(android.net.wifi.WifiManager.LocalOnlyHotspotReservation reservation) {
-                    hotspotRes = reservation;
-                    hotspotErr = "";
-                    android.net.wifi.WifiConfiguration cfg = reservation.getWifiConfiguration();
-                    if (cfg != null) {
-                        hotspotSsid = cfg.SSID == null ? "" : cfg.SSID;
-                        hotspotPass = cfg.preSharedKey == null ? "" : cfg.preSharedKey;
-                    }
-                    toast("Señal lista: " + hotspotSsid + " / " + hotspotPass);
-                }
-
-                @Override
-                public void onFailed(int reason) {
-                    hotspotErr = "Error " + reason + " (enciende el GPS/Ubicación)";
-                    toast("No se pudo crear señal: " + hotspotErr);
-                }
-            }, new Handler(Looper.getMainLooper()));
-            return Json.str(Json.of("ok", true, "starting", true));
-        } catch (RuntimeException e) {
-            hotspotErr = String.valueOf(e.getMessage());
-            return Json.str(Json.of("ok", false, "error", hotspotErr));
-        }
-    }
-
-    public String stopLocalHotspot() {
-        if (hotspotRes != null) {
-            try {
-                hotspotRes.close();
-            } catch (RuntimeException ignore) {
-            }
-            hotspotRes = null;
-        }
-        hotspotSsid = "";
-        hotspotPass = "";
-        hotspotErr = "";
-        return Json.str(Json.of("ok", true, "active", false));
     }
 }

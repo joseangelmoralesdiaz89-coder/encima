@@ -259,6 +259,7 @@ public final class Apk {
         if (!(a.v1 || a.v2)) bad.add("Sin firma: Android la rechaza");
         int sdk = h.sdk();
         if (sdk > 0 && a.minSdk > sdk) bad.add("Pide Android SDK " + a.minSdk + " y este equipo tiene " + sdk);
+        if (sdk >= 34 && a.targetSdk > 0 && a.targetSdk < 23) bad.add("Android 14+ no instala apps tan viejas (target " + a.targetSdk + ")");
         List<String> dev = h.abis();
         if (!a.abis.isEmpty() && !dev.isEmpty()) {
             boolean any = false;
@@ -274,6 +275,27 @@ public final class Apk {
             String isha = Json.s(inst, "sha256");
             if (!isha.isEmpty() && !a.sha.isEmpty() && !isha.equals(a.sha)) bad.add("Firma distinta a la instalada: no se puede actualizar encima");
         }
+    }
+
+    /** Veredicto para una app que está en OTRO teléfono, antes de descargarla. */
+    public static Map<String, Object> judgeMeta(Map<String, Object> m, Host h) {
+        Info a = new Info();
+        a.pkg = Json.s(m, "package");
+        a.versionCode = Json.n(m, "versionCode", 0);
+        a.minSdk = (int) Json.n(m, "minSdk", 1);
+        a.targetSdk = (int) Json.n(m, "targetSdk", 0);
+        a.sha = Json.s(m, "sha256");
+        a.v1 = true;                                    // lo instalado siempre está firmado
+        for (Object o : Json.list(m, "abis")) a.abis.add(String.valueOf(o));
+        List<String> bad = new ArrayList<>(), upd = new ArrayList<>(), ok = new ArrayList<>();
+        judge(a, h, false, bad, upd, ok);
+        boolean same = false;
+        for (String s : ok) if (s.startsWith("Ya instalada")) same = true;
+        Map<String, Object> r = new LinkedHashMap<>();
+        r.put("verdict", verdict(bad, upd));
+        r.put("reasons", all(bad, upd, ok));
+        r.put("same", same);
+        return r;
     }
 
     private static String verdict(List<String> bad, List<String> upd) {

@@ -14,11 +14,16 @@ public class T2 {
         public Map<String, Object> installed(String p) { return inst.getOrDefault(p, new HashMap<>()); }
         public void notify(String t, String x) { notes.add(t + ":" + x); }
         public void vibrate(int ms) { notes.add("vib"); }
-        public List<Map<String, Object>> apps() { return new ArrayList<>(); }
-        public List<File> appApks(String p) { return new ArrayList<>(); }
-        public String appLabel(String p) { return p; }
-        public String appVersion(String p) { return "1"; }
-        public boolean isAndroid() { return false; }
+        public List<Map<String, Object>> apps() { return apps_; }
+        Map<String, File> apk_ = new HashMap<>();
+        public List<File> appApks(String p) { File f = apk_.get(p); return f == null ? new ArrayList<File>() : Arrays.asList(f); }
+        public String appLabel(String p) { return p.equals("com.demo") ? "Demo" : p; }
+        public String appVersion(String p) { return "1.0"; }
+        public boolean isAndroid() { return apps_.size() > 0; }
+        public boolean uiVisible() { return true; }
+        public String icon(String p) { return "data:image/png;base64,AAAA"; }
+        public List<Map<String, Object>> appsDetailed() { return apps_; }
+        List<Map<String, Object>> apps_ = new ArrayList<>();
     }
 
     static File tmp;

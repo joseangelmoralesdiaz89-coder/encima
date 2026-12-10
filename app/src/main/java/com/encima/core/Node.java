@@ -150,6 +150,7 @@ public class Node {
             Map<String, Object> m = new LinkedHashMap<>();
             for (Map.Entry<String, Map<String, Object>> e : st.contacts.entrySet()) {
                 Map<String, Object> c = new LinkedHashMap<>(e.getValue());
+                c.put("ready", !Json.s(e.getValue(), "pub").isEmpty());
                 c.remove("pub");
                 m.put(e.getKey(), c);
             }
@@ -161,13 +162,15 @@ public class Node {
     private static String canon(Map<String, Object> r) {
         return Json.s(r, "id") + "|" + Json.s(r, "src") + "|" + Json.s(r, "dst") + "|" + Json.s(r, "kind") + "|" + Json.s(r, "wire")
                 + "|" + Json.s(r, "enc") + "|" + Json.n(r, "created", 0) + "|" + Json.n(r, "max", 0) + "|" + Json.s(r, "fname")
-                + "|" + Json.s(r, "av");
+                + "|" + Json.s(r, "av") + "|" + Json.s(r, "mid") + "|" + Json.s(r, "grp") + "|" + Json.s(r, "gname") + "|" + Json.s(r, "gmem");
     }
 
-    private Map<String, Object> author(String kind, String to, String wire, String enc, String plain, long ttl, int maxHops) throws GeneralSecurityException {
+    private Map<String, Object> author(String kind, String to, String wire, String enc, String plain, long ttl, int maxHops,
+                                       String mid, String grp, String gname, String gmem) throws GeneralSecurityException {
         long now = System.currentTimeMillis();
         Map<String, Object> r = new LinkedHashMap<>();
-        r.put("id", Crypto.hex(Crypto.rand(6)));
+        String mid0 = Crypto.hex(Crypto.rand(6));
+        r.put("id", mid0);
         r.put("src", id.id);
         synchronized (st) {
             r.put("fname", st.m("name", ""));
@@ -184,37 +187,28 @@ public class Node {
         r.put("created", now / 1000);
         r.put("recv", now);
         r.put("mine", true);
+        r.put("mid", mid == null || mid.isEmpty() ? mid0 : mid);
+        r.put("grp", grp);
+        r.put("gname", gname);
+        r.put("gmem", gmem);
         r.put("pub", Crypto.b64(id.pub));
         r.put("sig", Crypto.b64(Crypto.sign(id.priv, canon(r).getBytes(StandardCharsets.UTF_8))));
         return r;
     }
 
-    public String send(String to, String text, long ttl, int maxHops) {
-        to = to == null || to.trim().isEmpty() ? "*" : to.trim();
-        text = text == null ? "" : text.trim();
-        if (text.isEmpty() || text.length() > MAXLEN) throw new IllegalArgumentException("texto vacío o de más de " + MAXLEN + " caracteres");
-        if (!DST_RE.matcher(to).matches()) throw new IllegalArgumentException("destino inválido");
-        ttl = Math.max(1, Math.min(ttl, MAX_TTL));
-        maxHops = Math.max(1, Math.min(maxHops, MAX_HOPS_CAP));
-        try {
-            Map<String, Object> r;
-            if ("*".equals(to)) r = author("m", to, text, "", text, ttl, maxHops);
-            else {
-                byte[] pub;
-                synchronized (st) {
-                    Map<String, Object> c = st.contacts.get(to);
-                    if (c == null || Json.s(c, "pub").isEmpty()) throw new IllegalArgumentException("todavía no tengo la clave de ese contacto");
-                    pub = Crypto.unb64(Json.s(c, "pub"));
-                }
-                r = author("m", to, "", Crypto.b64(Crypto.seal(id, pub, text.getBytes(StandardCharsets.UTF_8))), text, ttl, maxHops);
-            }
-            synchronized (st) {
-                st.msgs.put(Json.s(r, "id"), r);
-                st.touch();
-            }
-            return Json.s(r, "id");
-        } catch (GeneralSecurityException e) {
-            throw new IllegalStateException(e);
+    private byte[] contactPub(String nodeId) {
+        synchronized (st) {
+            Map<String, Object> c = st.contacts.get(nodeId);
+            if (c == null || Json.s(c, "pub").isEmpty()) return null;
+            return Crypto.unb64(Json.s(c, "pub"));
+        }
+    }
+
+    public String contactName(String nodeId) {
+        synchronized (st) {
+            Map<String, Object> c = st.contacts.get(nodeId);
+            String n = c == null ? "" : Json.s(c, "name");
+            return n.isEmpty() ? nodeId.substring(0, Math.min(6, nodeId.length())) : n;
         }
     }
 
@@ -223,7 +217,7 @@ public class Node {
         try {
             String status;
             synchronized (st) { status = st.m("status", ""); }
-            Map<String, Object> r = author("p", "*", status, "", "", 86400, 8);
+            Map<String, Object> r = author("p", "*", status, "", "", 86400, 8, "", "", "", "");
             synchronized (st) {
                 for (java.util.Iterator<Map<String, Object>> it = st.msgs.values().iterator(); it.hasNext(); ) {
                     Map<String, Object> o = it.next();
@@ -237,19 +231,113 @@ public class Node {
         }
     }
 
+    /** to: "*" (todos), id de contacto (privado) o "g:<grupo>" (grupo). */
+    public String send(String to, String text, long ttl, int maxHops) {
+        to = to == null || to.trim().isEmpty() ? "*" : to.trim();
+        text = text == null ? "" : text.trim();
+        if (text.isEmpty() || text.length() > MAXLEN) throw new IllegalArgumentException("texto vacío o de más de " + MAXLEN + " caracteres");
+        ttl = Math.max(1, Math.min(ttl, MAX_TTL));
+        maxHops = Math.max(1, Math.min(maxHops, MAX_HOPS_CAP));
+        try {
+            List<Map<String, Object>> out = new ArrayList<>();
+            if (to.startsWith("g:")) {
+                String gid = to.substring(2);
+                Map<String, Object> g;
+                synchronized (st) { g = st.groups.get(gid); }
+                if (g == null || Json.b(g, "left", false)) throw new IllegalArgumentException("ese grupo ya no existe");
+                List<String> mem = new ArrayList<>();
+                for (Object o : Json.list(g, "members")) mem.add(String.valueOf(o));
+                String gmem = String.join(",", mem), gname = Json.s(g, "name"), mid = Crypto.hex(Crypto.rand(6));
+                for (String m : mem) {
+                    if (m.equals(id.id)) continue;
+                    byte[] pub = contactPub(m);
+                    if (pub == null) throw new IllegalArgumentException("todavía no tengo la clave de " + contactName(m));
+                    out.add(author("m", m, "", Crypto.b64(Crypto.seal(id, pub, text.getBytes(StandardCharsets.UTF_8))), text, ttl, maxHops, mid, gid, gname, gmem));
+                }
+            } else {
+                if (!DST_RE.matcher(to).matches()) throw new IllegalArgumentException("destino inválido");
+                if ("*".equals(to)) out.add(author("m", to, text, "", text, ttl, maxHops, "", "", "", ""));
+                else {
+                    byte[] pub = contactPub(to);
+                    if (pub == null) throw new IllegalArgumentException("todavía no tengo la clave de ese contacto");
+                    out.add(author("m", to, "", Crypto.b64(Crypto.seal(id, pub, text.getBytes(StandardCharsets.UTF_8))), text, ttl, maxHops, "", "", "", ""));
+                }
+            }
+            synchronized (st) {
+                for (Map<String, Object> r : out) st.msgs.put(Json.s(r, "id"), r);
+                st.touch();
+            }
+            return Json.s(out.get(0), "mid");
+        } catch (GeneralSecurityException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    // ---- grupos ----
+    public String createGroup(String name, List<Object> members) {
+        name = name == null ? "" : name.trim();
+        if (name.isEmpty() || name.length() > 30) throw new IllegalArgumentException("ponle un nombre al grupo (hasta 30 letras)");
+        List<Object> mem = new ArrayList<>();
+        mem.add(id.id);
+        for (Object o : members) {
+            String m = String.valueOf(o);
+            if (m.equals(id.id) || mem.contains(m)) continue;
+            if (contactPub(m) == null) throw new IllegalArgumentException("todavía no tengo la clave de " + contactName(m));
+            mem.add(m);
+        }
+        if (mem.size() < 2) throw new IllegalArgumentException("elige al menos una persona");
+        if (mem.size() > 10) throw new IllegalArgumentException("un grupo admite hasta 10 personas");
+        String gid = Crypto.hex(Crypto.rand(6));
+        synchronized (st) {
+            st.groups.put(gid, Json.of("name", name, "members", mem, "owner", id.id, "created", System.currentTimeMillis() / 1000));
+            st.touch();
+        }
+        send("g:" + gid, "👋 Creé el grupo «" + name + "»", 7 * 86400, 8);      // así les llega a los demás
+        return "g:" + gid;
+    }
+
+    public void leaveGroup(String gid) {
+        synchronized (st) {
+            Map<String, Object> g = st.groups.get(gid);
+            if (g != null) g.put("left", true);
+            st.touch();
+        }
+    }
+
+    private void updateGroup(String gid, String gname, String gmem, String src) {
+        List<Object> mem = new ArrayList<>();
+        for (String m : gmem.split(",")) mem.add(m);
+        if (!mem.contains(id.id) || !mem.contains(src)) return;
+        synchronized (st) {
+            Map<String, Object> g = st.groups.get(gid);
+            if (g != null && Json.b(g, "left", false)) return;
+            if (g == null) st.groups.put(gid, Json.of("name", gname, "members", mem, "owner", src, "created", System.currentTimeMillis() / 1000));
+            else if (Json.s(g, "owner").equals(src)) { g.put("name", gname); g.put("members", mem); }
+            st.touch();
+        }
+    }
+
     public String receive(Map<String, Object> p) {
         try {
             String mid = Json.s(p, "id"), src = Json.s(p, "from"), dst = Json.s(p, "to"), kind = Json.s(p, "kind", "m");
             String wire = Json.s(p, "text"), enc = Json.s(p, "enc"), fname = Json.s(p, "fname"), av = Json.s(p, "av");
+            String lmid = Json.s(p, "mid"), grp = Json.s(p, "g"), gname = Json.s(p, "gn"), gmem = Json.s(p, "gm");
             long ttl = Json.n(p, "ttl", 0), hops = Json.n(p, "hops", 0), mh = Json.n(p, "max_hops", 8), created = Json.n(p, "created", 0);
-            if (!ID_RE.matcher(mid).matches() || !DST_RE.matcher(dst).matches() || !ID_RE.matcher(src).matches()) return "bad";
+            if (!ID_RE.matcher(mid).matches() || !DST_RE.matcher(dst).matches() || !ID_RE.matcher(src).matches() || !ID_RE.matcher(lmid).matches()) return "bad";
             if (!("m".equals(kind) || "p".equals(kind)) || wire.length() > MAXLEN || enc.length() > 1000 || fname.length() > 32 || av.length() > 20) return "bad";
             if ("m".equals(kind) && wire.isEmpty() && enc.isEmpty()) return "bad";
+            if (!grp.isEmpty()) {
+                if (!ID_RE.matcher(grp).matches() || gname.length() > 30 || gmem.length() > 200) return "bad";
+                String[] ms = gmem.split(",");
+                if (ms.length > 10) return "bad";
+                for (String m : ms) if (!ID_RE.matcher(m).matches()) return "bad";
+            }
             byte[] pub = Crypto.unb64(Json.s(p, "pub"));
             if (!Crypto.idOf(pub).equals(src)) return "bad";                       // el ID es el hash de la clave
             Map<String, Object> r = new LinkedHashMap<>();
             r.put("id", mid); r.put("src", src); r.put("dst", dst); r.put("kind", kind); r.put("wire", wire); r.put("enc", enc);
             r.put("created", created); r.put("max", mh); r.put("fname", fname); r.put("av", av);
+            r.put("mid", lmid); r.put("grp", grp); r.put("gname", gname); r.put("gmem", gmem);
             byte[] sig = Crypto.unb64(Json.s(p, "sig"));
             if (!Crypto.verify(pub, canon(r).getBytes(StandardCharsets.UTF_8), sig)) return "bad";   // autoría comprobada
             if (ttl <= 0) return "expired";
@@ -270,8 +358,9 @@ public class Node {
                 st.touch();
             }
             learn(src, pub, fname, av, "p".equals(kind) ? wire : null);
+            if ("m".equals(kind) && dst.equals(id.id) && !grp.isEmpty()) updateGroup(grp, gname, gmem, src);
             if ("m".equals(kind) && (dst.equals(id.id) || "*".equals(dst))) {
-                Map<String, Object> ev = Json.of("id", mid, "from", src, "fname", fname, "to", dst, "text", plain, "hops", hops);
+                Map<String, Object> ev = Json.of("id", mid, "from", src, "fname", fname, "to", dst, "text", plain, "hops", hops, "grp", grp, "gname", gname);
                 for (Listener l : listeners) {
                     try { l.onMessage(ev); } catch (RuntimeException ignore) { /* una jugada rota no frena el relevo */ }
                 }
@@ -286,7 +375,8 @@ public class Node {
         long left = Json.n(r, "ttl", 0) - (now - Json.n(r, "recv", 0)) / 1000;
         return Json.of("id", r.get("id"), "from", r.get("src"), "fname", r.get("fname"), "av", r.get("av"), "kind", r.get("kind"),
                 "to", r.get("dst"), "text", r.get("wire"), "enc", r.get("enc"), "ttl", left, "hops", Json.n(r, "hops", 0) + 1,
-                "max_hops", r.get("max"), "created", r.get("created"), "pub", r.get("pub"), "sig", r.get("sig"));
+                "max_hops", r.get("max"), "created", r.get("created"), "pub", r.get("pub"), "sig", r.get("sig"),
+                "mid", r.get("mid"), "g", r.get("grp"), "gn", r.get("gname"), "gm", r.get("gmem"));
     }
 
     private boolean forwardable(Map<String, Object> r, long now) {
@@ -332,19 +422,132 @@ public class Node {
         synchronized (st) { return st.msgs.containsKey(mid); }
     }
 
+    // ================= conversaciones =================
+    /** "*" = todos, g:<id> = grupo, <id> = privado. null si el mensaje no es de chat para mí. */
+    private String convKey(Map<String, Object> r) {
+        if (!"m".equals(Json.s(r, "kind"))) return null;
+        boolean mine = Json.b(r, "mine", false);
+        String dst = Json.s(r, "dst"), grp = Json.s(r, "grp");
+        if (!grp.isEmpty()) return mine || dst.equals(id.id) ? "g:" + grp : null;
+        if ("*".equals(dst)) return "*";
+        if (mine) return dst;
+        return dst.equals(id.id) ? Json.s(r, "src") : null;
+    }
+
+    private Map<String, Object> msgView(Map<String, Object> r, long now) {
+        boolean mine = Json.b(r, "mine", false);
+        return Json.of("id", r.get("id"), "from", r.get("src"), "fname", r.get("fname"), "av", r.get("av"), "to", r.get("dst"),
+                "text", r.get("plain"), "hops", r.get("hops"), "mine", mine, "e2e", !Json.s(r, "enc").isEmpty(),
+                "age", (now - Json.n(r, "recv", 0)) / 1000, "recv", Json.n(r, "recv", 0));
+    }
+
+    public List<Map<String, Object>> chats() {
+        long now = System.currentTimeMillis();
+        Map<String, Map<String, Object>> by = new LinkedHashMap<>();
+        Map<String, Boolean> seen = new java.util.HashMap<>();
+        synchronized (st) {
+            for (Map<String, Object> r : st.msgs.values()) {
+                String key = convKey(r);
+                if (key == null) continue;
+                boolean mine = Json.b(r, "mine", false);
+                if (mine && key.startsWith("g:")) {                                // un grupo se manda N veces: contar una
+                    if (seen.containsKey(Json.s(r, "mid"))) continue;
+                    seen.put(Json.s(r, "mid"), true);
+                }
+                Map<String, Object> c = by.get(key);
+                if (c == null) {
+                    c = Json.of("key", key, "unread", 0L, "last", null, "t", 0L);
+                    by.put(key, c);
+                }
+                long t = Json.n(r, "recv", 0);
+                if (t >= Json.n(c, "t", 0)) { c.put("t", t); c.put("last", Json.of("text", r.get("plain"), "mine", mine, "from", Json.s(r, "fname"))); }
+                if (!mine && t > Json.n(st.reads, key, 0)) c.put("unread", Json.n(c, "unread", 0) + 1);
+            }
+            if (!by.containsKey("*")) by.put("*", Json.of("key", "*", "unread", 0L, "last", null, "t", 0L));
+            for (Map.Entry<String, Map<String, Object>> g : st.groups.entrySet()) {
+                if (Json.b(g.getValue(), "left", false)) continue;
+                String key = "g:" + g.getKey();
+                if (!by.containsKey(key)) by.put(key, Json.of("key", key, "unread", 0L, "last", null, "t", Json.n(g.getValue(), "created", 0) * 1000));
+            }
+            List<Map<String, Object>> out = new ArrayList<>();
+            for (Map<String, Object> c : by.values()) {
+                String key = Json.s(c, "key");
+                if (key.startsWith("g:") && (!st.groups.containsKey(key.substring(2)) || Json.b(st.groups.get(key.substring(2)), "left", false))) continue;
+                decorate(c, key);
+                out.add(c);
+            }
+            Collections.sort(out, (a, b) -> {
+                if ("*".equals(a.get("key"))) return -1;
+                if ("*".equals(b.get("key"))) return 1;
+                return Long.compare(Json.n(b, "t", 0), Json.n(a, "t", 0));
+            });
+            return out;
+        }
+    }
+
+    private void decorate(Map<String, Object> c, String key) {
+        if ("*".equals(key)) { c.put("type", "all"); c.put("title", "Todos los cercanos"); c.put("emoji", "📢"); c.put("color", "#7c5cff"); return; }
+        if (key.startsWith("g:")) {
+            Map<String, Object> g = st.groups.get(key.substring(2));
+            c.put("type", "group"); c.put("title", Json.s(g, "name")); c.put("emoji", "👥"); c.put("color", "#29d3c2");
+            c.put("count", Json.list(g, "members").size());
+            return;
+        }
+        Map<String, Object> ct = st.contacts.get(key);
+        c.put("type", "dm"); c.put("title", contactName(key));
+        c.put("emoji", ct == null ? "" : Json.s(ct, "emoji")); c.put("color", ct == null ? "" : Json.s(ct, "color")); c.put("photo", ct == null ? "" : Json.s(ct, "photo"));
+        c.put("ready", ct != null && !Json.s(ct, "pub").isEmpty());
+    }
+
+    public Map<String, Object> chat(String key) {
+        long now = System.currentTimeMillis();
+        List<Map<String, Object>> rows = new ArrayList<>();
+        Map<String, Boolean> seen = new java.util.HashMap<>();
+        Map<String, Object> head = Json.of("key", key, "unread", 0L);
+        synchronized (st) {
+            if (key.startsWith("g:") && (!st.groups.containsKey(key.substring(2)))) throw new IllegalArgumentException("ese grupo no existe");
+            for (Map<String, Object> r : st.msgs.values()) {
+                if (!key.equals(convKey(r))) continue;
+                if (Json.b(r, "mine", false) && key.startsWith("g:")) {
+                    if (seen.containsKey(Json.s(r, "mid"))) continue;
+                    seen.put(Json.s(r, "mid"), true);
+                }
+                rows.add(msgView(r, now));
+            }
+            decorate(head, key);
+            if (key.startsWith("g:")) {
+                List<Object> mem = new ArrayList<>();
+                for (Object o : Json.list(st.groups.get(key.substring(2)), "members")) {
+                    String m = String.valueOf(o);
+                    Map<String, Object> ct = st.contacts.get(m);
+                    mem.add(Json.of("id", m, "name", m.equals(id.id) ? "Tú" : contactName(m), "emoji", ct == null ? "" : Json.s(ct, "emoji"), "color", ct == null ? "" : Json.s(ct, "color")));
+                }
+                head.put("members", mem);
+            }
+        }
+        Collections.sort(rows, (a, b) -> Long.compare(Json.n(a, "recv", 0), Json.n(b, "recv", 0)));
+        head.put("msgs", rows.size() > 200 ? rows.subList(rows.size() - 200, rows.size()) : rows);
+        return head;
+    }
+
+    public void markRead(String key) {
+        synchronized (st) {
+            st.reads.put(key, System.currentTimeMillis());
+            st.touch();
+        }
+    }
+
+    public long unreadTotal() {
+        long n = 0;
+        for (Map<String, Object> c : chats()) n += Json.n(c, "unread", 0);
+        return n;
+    }
+
     public List<Map<String, Object>> inbox() {
         long now = System.currentTimeMillis();
         List<Map<String, Object>> rows = new ArrayList<>();
         synchronized (st) {
-            for (Map<String, Object> r : st.msgs.values()) {
-                if (!"m".equals(Json.s(r, "kind"))) continue;
-                boolean mine = Json.b(r, "mine", false);
-                String dst = Json.s(r, "dst");
-                if (!(mine || dst.equals(id.id) || "*".equals(dst))) continue;
-                rows.add(Json.of("id", r.get("id"), "from", r.get("src"), "fname", r.get("fname"), "av", r.get("av"), "to", dst,
-                        "text", r.get("plain"), "hops", r.get("hops"), "mine", mine, "e2e", !Json.s(r, "enc").isEmpty(),
-                        "age", (now - Json.n(r, "recv", 0)) / 1000, "recv", Json.n(r, "recv", 0)));
-            }
+            for (Map<String, Object> r : st.msgs.values()) if (convKey(r) != null) rows.add(msgView(r, now));
         }
         Collections.sort(rows, (a, b) -> Long.compare(Json.n(a, "recv", 0), Json.n(b, "recv", 0)));
         return rows.size() > 150 ? rows.subList(rows.size() - 150, rows.size()) : rows;

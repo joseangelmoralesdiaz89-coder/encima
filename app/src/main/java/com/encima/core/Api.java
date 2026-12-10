@@ -38,13 +38,56 @@ public final class Api {
                 Map<String, Object> dev = Json.of("abis", n.host.abis(), "sdk", n.host.sdk());
                 return Json.of("node", n.id.id, "profile", n.profile(true), "peers", c.net.peersView(), "stats", n.stats(),
                         "calls", n.calls.state(), "device", dev, "accept", n.accept, "android", n.host.isAndroid(),
-                        "ips", Net.localIps(), "port", c.net.port, "version", Core.VERSION);
+                        "ips", Net.localIps(), "port", c.net.port, "version", Core.VERSION, "unread", n.unreadTotal());
             }
             case "/api/profile/save":
                 n.setProfile(d);
                 return n.profile(true);
             case "/api/inbox":
                 return Json.of("node", n.id.id, "msgs", n.inbox(), "profiles", n.contactsMap());
+            case "/api/chats":
+                return Json.of("chats", n.chats(), "contacts", n.contactsMap());
+            case "/api/chat":
+                return n.chat(Json.s(d, "key"));
+            case "/api/chat/read":
+                n.markRead(Json.s(d, "key"));
+                return Json.of("ok", true);
+            case "/api/group/create":
+                return Json.of("key", n.createGroup(Json.s(d, "name"), Json.list(d, "members")));
+            case "/api/group/leave":
+                n.leaveGroup(Json.s(d, "gid"));
+                return Json.of("ok", true);
+            case "/api/history": {
+                List<Object> h = new ArrayList<>();
+                synchronized (n.st) { h.addAll(n.st.hist); }
+                java.util.Collections.reverse(h);
+                return Json.of("history", h);
+            }
+            case "/api/storage":
+                return c.files.storage();
+            case "/api/peerapps": {
+                Map<String, Object> r = c.net.rpcPeer(Json.s(d, "peer"), Json.of("op", "apps"));
+                if (r.containsKey("error")) throw new IllegalArgumentException("ese teléfono tiene una versión vieja de Encima: actualízala para ver sus apps");
+                List<Object> out = new ArrayList<>();
+                for (Object o : Json.list(r, "apps")) {
+                    Map<String, Object> a = new LinkedHashMap<>(Json.map(o));
+                    a.putAll(Apk.judgeMeta(a, n.host));
+                    out.add(a);
+                }
+                return Json.of("apps", out);
+            }
+            case "/api/peericons": {
+                Map<String, Object> r = c.net.rpcPeer(Json.s(d, "peer"), Json.of("op", "icons", "packages", Json.list(d, "packages")));
+                return Json.of("icons", r.get("icons"));
+            }
+            case "/api/appicons": {
+                Map<String, Object> out = new LinkedHashMap<>();
+                List<Object> pk = Json.list(d, "packages");
+                for (int i = 0; i < pk.size() && i < 20; i++) out.put(String.valueOf(pk.get(i)), n.host.icon(String.valueOf(pk.get(i))));
+                return Json.of("icons", out);
+            }
+            case "/api/fetchapp":
+                return Json.of("id", c.files.spawnApp(c.net.findPeer(Json.s(d, "peer")), Json.s(d, "package")));
             case "/api/send":
                 return Json.of("id", n.send(Json.s(d, "to", "*"), Json.s(d, "text"), Json.n(d, "ttl", 86400), (int) Json.n(d, "max_hops", 8)));
             case "/api/accept":
@@ -72,14 +115,6 @@ public final class Api {
             }
             case "/api/peerfiles":
                 return Json.of("files", c.net.peerFiles(Json.s(d, "peer")));
-            case "/api/peerapps":
-                return Json.of("apps", c.net.peerApps(Json.s(d, "peer")));
-            case "/api/peer_fetch_app": {
-                String peerKey = Json.s(d, "peer");
-                String pkg = Json.s(d, "package");
-                String fileName = c.net.peerExportApp(peerKey, pkg);
-                return Json.of("id", c.files.spawn(true, c.net.findPeer(peerKey), fileName), "file", fileName);
-            }
             case "/api/fetch":
                 return Json.of("id", c.files.spawn(true, c.net.findPeer(Json.s(d, "peer")), Json.s(d, "name")));
             case "/api/send_file":
@@ -151,33 +186,7 @@ public final class Api {
     }
 
     private String exportApp(String pkg) throws IOException {
-        return exportAppFile(c.node.host, c.files.shared, pkg);
-    }
-
-    static String exportAppFile(Host h, File sharedDir, String pkg) throws IOException {
-        List<File> apks = h.appApks(pkg);
-        if (apks.isEmpty()) throw new IllegalArgumentException("no encontré esa app");
-        String stem = pkg.replaceAll("[^\\w.-]+", "_").replaceAll("^_+|_+$", "");
-        if (stem.isEmpty()) stem = "app";
-        if (stem.length() > 80) stem = stem.substring(0, 80);
-        String name = stem + (apks.size() > 1 ? ".apks" : ".apk");
-        File part = new File(sharedDir, name + ".part");
-        try (FileOutputStream o = new FileOutputStream(part)) {
-            if (apks.size() > 1) {
-                try (ZipOutputStream z = new ZipOutputStream(o)) {
-                    z.setLevel(0);
-                    for (int i = 0; i < apks.size(); i++) {
-                        z.putNextEntry(new ZipEntry(i == 0 ? "base.apk" : apks.get(i).getName()));
-                        copy(new FileInputStream(apks.get(i)), z);
-                        z.closeEntry();
-                    }
-                }
-            } else copy(new FileInputStream(apks.get(0)), o);
-        }
-        File dst = new File(sharedDir, name);
-        dst.delete();
-        if (!part.renameTo(dst)) throw new IOException("no pude preparar la app");
-        return name;
+        return c.files.exportApp(pkg, c.files.shared).getName();
     }
 
     private static void copy(InputStream in, java.io.OutputStream out) throws IOException {

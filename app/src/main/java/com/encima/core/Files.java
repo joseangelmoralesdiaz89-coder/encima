@@ -17,12 +17,12 @@ import java.util.Map;
 /** Carpeta compartida + transferencias (enviar y traer) con progreso y reanudación, todo por el canal cifrado. */
 public final class Files {
     static final long MAX_FILE = 4L << 30;
-    static final int CHUNK = 60 * 1024;
+    static final int CHUNK = 128 * 1024;
 
     private final Node node;
     private Net net;
     private Rules rules;
-    public final File shared, tmp;
+    public final File shared, tmp, exports;
     private final Map<String, Map<String, Object>> tr = new LinkedHashMap<>();
     private final Map<String, Map<String, Object>> apkCache = new HashMap<>();
 
@@ -30,8 +30,12 @@ public final class Files {
         this.node = node;
         this.shared = shared;
         this.tmp = tmp;
+        this.exports = new File(tmp.getParentFile(), "exports");
         shared.mkdirs();
         tmp.mkdirs();
+        exports.mkdirs();
+        File[] old = exports.listFiles();
+        if (old != null) for (File f : old) f.delete();         // restos de envíos que se cortaron
     }
 
     void bind(Net n, Rules r) {
@@ -67,11 +71,11 @@ public final class Files {
         File[] fs = shared.listFiles();
         List<Map<String, Object>> out = new ArrayList<>();
         if (fs == null) return out;
-        Arrays.sort(fs, (a, b) -> a.getName().compareToIgnoreCase(b.getName()));
+        Arrays.sort(fs, (a, b) -> Long.compare(b.lastModified(), a.lastModified()));      // lo más nuevo primero
         for (File f : fs) {
             String n = f.getName();
             if (!f.isFile() || n.startsWith(".") || n.endsWith(".part")) continue;
-            Map<String, Object> e = Json.of("name", n, "size", f.length(), "mtime", f.lastModified() / 1000);
+            Map<String, Object> e = Json.of("name", n, "size", f.length(), "mtime", f.lastModified() / 1000, "cat", category(n));
             if (withVerdicts && Apk.isApkFile(n)) {
                 Map<String, Object> r = inspect(n);
                 e.put("apk", Json.of("verdict", r.get("verdict"), "reasons", r.get("reasons"), "package", r.get("package"),
@@ -122,7 +126,46 @@ public final class Files {
     synchronized void trSet(String id, Object... kv) {
         Map<String, Object> m = tr.get(id);
         if (m == null) return;
+        boolean was = "run".equals(m.get("state"));
         for (int i = 0; i + 1 < kv.length; i += 2) m.put((String) kv[i], kv[i + 1]);
+        if (was && !"run".equals(m.get("state"))) {                       // terminó: queda en el historial
+            synchronized (node.st) {
+                Map<String, Object> h = new LinkedHashMap<>(m);
+                h.put("t", System.currentTimeMillis());
+                node.st.hist.add(h);
+                while (node.st.hist.size() > 100) node.st.hist.remove(0);
+                node.st.touch();
+            }
+        }
+    }
+
+    public static String category(String name) {
+        String n = name.toLowerCase();
+        int i = n.lastIndexOf('.');
+        String e = i < 0 ? "" : n.substring(i + 1);
+        if (e.equals("apk") || e.equals("apks") || e.equals("xapk") || e.equals("apkm")) return "apps";
+        if (e.matches("jpe?g|png|gif|webp|heic|bmp")) return "photos";
+        if (e.matches("mp4|mkv|3gp|avi|webm|mov")) return "videos";
+        if (e.matches("mp3|m4a|ogg|wav|flac|aac|opus")) return "audio";
+        if (e.matches("pdf|docx?|xlsx?|pptx?|txt|csv|json|odt|ods")) return "docs";
+        return "other";
+    }
+
+    /** Espacio del teléfono y cuánto hay recibido por categoría (como la bandeja de entrada de Zapya). */
+    public Map<String, Object> storage() {
+        Map<String, Object> cats = new LinkedHashMap<>();
+        for (String c : new String[]{"apps", "photos", "videos", "audio", "docs", "other"}) cats.put(c, Json.of("n", 0L, "size", 0L));
+        File[] fs = shared.listFiles();
+        if (fs != null) {
+            for (File f : fs) {
+                if (!f.isFile() || f.getName().startsWith(".") || f.getName().endsWith(".part")) continue;
+                Map<String, Object> c = Json.map(cats.get(category(f.getName())));
+                c.put("n", Json.n(c, "n", 0) + 1);
+                c.put("size", Json.n(c, "size", 0) + f.length());
+            }
+        }
+        long total = shared.getTotalSpace(), free = shared.getUsableSpace();
+        return Json.of("total", total, "free", free, "cats", cats);
     }
 
     public synchronized List<Map<String, Object>> trList() {
@@ -145,10 +188,16 @@ public final class Files {
             c.sendJson(Json.of("error", "no existe"));
             return;
         }
-        long size = f.length(), off = Math.max(0, Math.min(Json.n(req, "offset", 0), size));
-        String tid = trNew("send", f.getName(), c.peerId);
+        serveFile(c, f, Json.n(req, "offset", 0), null, false);
+    }
+
+    private void serveFile(Chan c, File f, long offset, Map<String, Object> extra, boolean deleteAfter) throws IOException {
+        long size = f.length(), off = Math.max(0, Math.min(offset, size));
+        String tid = trNew("send", extra == null ? f.getName() : Json.s(extra, "name"), c.peerId);
         trSet(tid, "total", size, "done", off);
-        c.sendJson(Json.of("ok", true, "size", size, "offset", off));
+        Map<String, Object> hdr = Json.of("ok", true, "size", size, "offset", off);
+        if (extra != null) hdr.putAll(extra);
+        c.sendJson(hdr);
         try (RandomAccessFile r = new RandomAccessFile(f, "r")) {
             r.seek(off);
             byte[] b = new byte[CHUNK];
@@ -164,7 +213,101 @@ public final class Files {
         } catch (IOException e) {
             trSet(tid, "state", "err", "err", "se cortó el enlace");
             throw e;
+        } finally {
+            if (deleteAfter) f.delete();
         }
+    }
+
+    // ---------- apps instaladas: exportar y servir ----------
+    /** base.apk (+ splits en un .apks) de una app instalada, listo para enviar. */
+    public File exportApp(String pkg, File dir) throws IOException {
+        Host h = node.host;
+        List<File> apks = h.appApks(pkg);
+        if (apks.isEmpty()) throw new IllegalArgumentException("no encontré esa app");
+        String stem = (h.appLabel(pkg) + "_" + h.appVersion(pkg)).replaceAll("[^\\w.-]+", "_").replaceAll("^_+|_+$", "");
+        if (stem.isEmpty()) stem = pkg;
+        if (stem.length() > 80) stem = stem.substring(0, 80);
+        String name = stem + (apks.size() > 1 ? ".apks" : ".apk");
+        dir.mkdirs();
+        File part = new File(dir, name + ".part"), dst = new File(dir, name);
+        try (FileOutputStream o = new FileOutputStream(part)) {
+            if (apks.size() > 1) {
+                try (java.util.zip.ZipOutputStream z = new java.util.zip.ZipOutputStream(o)) {
+                    z.setLevel(0);
+                    for (int i = 0; i < apks.size(); i++) {
+                        z.putNextEntry(new java.util.zip.ZipEntry(i == 0 ? "base.apk" : apks.get(i).getName()));
+                        copy(new FileInputStream(apks.get(i)), z);
+                        z.closeEntry();
+                    }
+                }
+            } else copy(new FileInputStream(apks.get(0)), o);
+        }
+        dst.delete();
+        if (!part.renameTo(dst)) throw new IOException("no pude preparar la app");
+        return dst;
+    }
+
+    private static void copy(InputStream in, java.io.OutputStream out) throws IOException {
+        try (InputStream i = in) {
+            byte[] b = new byte[65536];
+            int n;
+            while ((n = i.read(b)) > 0) out.write(b, 0, n);
+        }
+    }
+
+    void serveApp(Chan c, Map<String, Object> req) throws IOException {
+        File f;
+        try {
+            f = exportApp(Json.s(req, "package"), exports);
+        } catch (IllegalArgumentException e) {
+            c.sendJson(Json.of("error", e.getMessage()));
+            return;
+        }
+        serveFile(c, f, 0, Json.of("name", f.getName()), true);
+    }
+
+    /** Descarga una app del teléfono de un vecino (siempre completa; no se reanuda). */
+    public long fetchApp(Map<String, Object> peer, String pkg, String tid) throws IOException {
+        try (Chan c = net.open(peer)) {
+            Map<String, Object> h = c.rpc(Json.of("op", "getapp", "package", pkg));
+            if (h.containsKey("error")) throw new IOException(Json.s(h, "error"));
+            String name = safe(Json.s(h, "name"));
+            long size = Json.n(h, "size", 0);
+            trSet(tid, "name", name, "total", size, "done", 0L);
+            File dst = new File(shared, name), part = new File(shared, name + ".part");
+            long done = 0;
+            try (FileOutputStream o = new FileOutputStream(part)) {
+                while (true) {
+                    byte[] p = c.recv();
+                    if (p == null) throw new IOException("enlace cortado; vuelve a intentarlo");
+                    if (p[0] == Chan.T_END) break;
+                    o.write(p, 1, p.length - 1);
+                    done += p.length - 1;
+                    trSet(tid, "done", done);
+                }
+            }
+            if (done != size) { part.delete(); throw new IOException("enlace cortado; vuelve a intentarlo"); }
+            dst.delete();
+            if (!part.renameTo(dst)) throw new IOException("no pude guardar la app");
+            arrived(name);
+            return done;
+        }
+    }
+
+    public String spawnApp(final Map<String, Object> peer, final String pkg) {
+        final String tid = trNew("recv", pkg, Json.s(peer, "id"));
+        Thread t = new Thread(() -> {
+            try {
+                fetchApp(peer, pkg, tid);
+                trSet(tid, "state", "ok");
+            } catch (IOException | RuntimeException e) {
+                String m = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+                trSet(tid, "state", "err", "err", m.length() > 80 ? m.substring(0, 80) : m);
+            }
+        }, "encima-app-xfer");
+        t.setDaemon(true);
+        t.start();
+        return tid;
     }
 
     void recvPut(Chan c, Map<String, Object> req) throws IOException {
@@ -216,6 +359,7 @@ public final class Files {
         trSet(tid, "state", "ok");
         c.sendJson(Json.of("ok", true, "size", size));
         arrived(name);
+        if (!node.host.uiVisible()) node.host.notify("Archivo recibido", name + " · de " + node.contactName(c.peerId));
     }
 
     // ---------- lado cliente ----------

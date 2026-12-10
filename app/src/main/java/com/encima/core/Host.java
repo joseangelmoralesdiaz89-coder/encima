@@ -28,4 +28,14 @@ public interface Host {
     String appVersion(String pkg);
 
     boolean isAndroid();
+
+    /** Apps con lo necesario para decidir compatibilidad sin descargarlas:
+     * {package,name,version,versionCode,size,splits,minSdk,targetSdk,abis[],sha256}. */
+    List<Map<String, Object>> appsDetailed();
+
+    /** Icono de la app como data URI (png pequeño) o "". */
+    String icon(String pkg);
+
+    /** ¿La pantalla de Encima está a la vista? (si no, se avisa con notificaciones) */
+    boolean uiVisible();
 }

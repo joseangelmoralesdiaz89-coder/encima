@@ -20,6 +20,9 @@ public final class Store {
     public final List<Map<String, Object>> peers = new ArrayList<>();
     public final List<Map<String, Object>> rules = new ArrayList<>();
     public final List<Map<String, Object>> runs = new ArrayList<>();
+    public final Map<String, Map<String, Object>> groups = new LinkedHashMap<>();
+    public final Map<String, Object> reads = new LinkedHashMap<>();
+    public final List<Map<String, Object>> hist = new ArrayList<>();
 
     private final File file;
     private volatile boolean dirty = false;
@@ -39,6 +42,9 @@ public final class Store {
                 for (Object o : Json.list(j, "peers")) s.peers.add(Json.map(o));
                 for (Object o : Json.list(j, "rules")) s.rules.add(Json.map(o));
                 for (Object o : Json.list(j, "runs")) s.runs.add(Json.map(o));
+                for (Map.Entry<String, Object> e : Json.map(j.get("groups")).entrySet()) s.groups.put(e.getKey(), Json.map(e.getValue()));
+                s.reads.putAll(Json.map(j.get("reads")));
+                for (Object o : Json.list(j, "hist")) s.hist.add(Json.map(o));
             } catch (IOException | RuntimeException e) {
                 File bad = new File(f.getPath() + ".corrupto");     // no perder nada: se aparta y se arranca limpio
                 f.renameTo(bad);
@@ -69,7 +75,7 @@ public final class Store {
         String data;
         synchronized (this) {
             dirty = false;
-            data = Json.str(Json.of("meta", meta, "msgs", msgs, "contacts", contacts, "peers", peers, "rules", rules, "runs", runs));
+            data = Json.str(Json.of("meta", meta, "msgs", msgs, "contacts", contacts, "peers", peers, "rules", rules, "runs", runs, "groups", groups, "reads", reads, "hist", hist));
         }
         File tmp = new File(file.getPath() + ".tmp");
         try (FileOutputStream o = new FileOutputStream(tmp)) {
